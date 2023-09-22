@@ -1,5 +1,5 @@
 # CS346 Project
 
-## Proect Proposal
+## Project Proposal
 
 [Team 201 Project Proposal](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Project-Proposal)
