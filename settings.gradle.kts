@@ -11,3 +11,4 @@ pluginManagement {
 }
 
 rootProject.name = "team201-project"
+include("application", "server", "models")
