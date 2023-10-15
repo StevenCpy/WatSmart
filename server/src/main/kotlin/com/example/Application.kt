@@ -1,19 +1,35 @@
 package com.example
 
+import User
 import com.example.plugins.*
+import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import io.ktor.server.plugins.requestvalidation.*
+import io.ktor.server.plugins.contentnegotiation.*
 
 // single database connection
 val database = setupMongoDatabase()
 
 fun main() {
-    embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module)
-        .start(wait = true)
+    embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module).start(wait = true)
 }
 
 fun Application.module() {
+    install(RequestValidation) {
+        validate<User> { user ->
+            if (user.password.length < 6)
+                ValidationResult.Invalid("The password should be more than 6 characters in length")
+            else if (user.username.trim().isEmpty()) {
+                ValidationResult.Invalid("The username cannot be empty")
+            }
+            else ValidationResult.Valid
+        }
+    }
+    install(ContentNegotiation) {
+        json()
+    }
     configureSecurity()
     configureRouting()
 }
