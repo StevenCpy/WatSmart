@@ -1,4 +1,4 @@
-package com.example.plugins
+package com.team201.project.server.plugins
 
 import io.ktor.server.application.*
 

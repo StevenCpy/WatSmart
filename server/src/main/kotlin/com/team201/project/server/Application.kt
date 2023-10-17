@@ -1,13 +1,17 @@
-package com.example
+package com.team201.project.server
 
 import User
-import com.example.plugins.*
+import com.team201.project.server.plugins.configureRouting
+import com.team201.project.server.plugins.configureSecurity
+import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.requestvalidation.*
 import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.plugins.statuspages.*
+import io.ktor.server.response.*
 
 // single database connection
 val database = setupMongoDatabase()
@@ -20,11 +24,16 @@ fun Application.module() {
     install(RequestValidation) {
         validate<User> { user ->
             if (user.password.length < 6)
-                ValidationResult.Invalid("The password should be more than 6 characters in length")
+                ValidationResult.Invalid("The password should be more than 6 characters in length.")
             else if (user.username.trim().isEmpty()) {
-                ValidationResult.Invalid("The username cannot be empty")
+                ValidationResult.Invalid("The username cannot be empty.")
             }
             else ValidationResult.Valid
+        }
+    }
+    install(StatusPages) {
+        exception<RequestValidationException> { call, cause ->
+            call.respond(HttpStatusCode.BadRequest, mapOf("error" to cause.reasons.joinToString()))
         }
     }
     install(ContentNegotiation) {
