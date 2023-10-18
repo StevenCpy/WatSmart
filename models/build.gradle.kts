@@ -1,10 +1,10 @@
 plugins {
-    kotlin("jvm") version "1.9.10"
+    kotlin("jvm")
     id("org.jetbrains.kotlin.plugin.serialization") version "1.9.10"
 }
 
 
-group = "org.example"
+group = "com.team201.project"
 version = "1.0-SNAPSHOT"
 
 repositories {
