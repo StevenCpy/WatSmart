@@ -1,6 +1,7 @@
 package com.team201.project.server
 
 import User
+import UserLogin
 import com.team201.project.server.plugins.configureRouting
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
@@ -60,4 +61,48 @@ class ApplicationTest {
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("The password should be more than 6 characters in length."))
     }
+
+
+    @Test
+    fun testSuccessfulLogin() = testApplication {
+        application {
+            module()
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+        // login with valid username & password
+        val response = client.post("/login") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(UserLogin("johnDoe", "securepassword"))
+        }
+        assertEquals(HttpStatusCode.OK, response.status)
+        assertTrue(response.bodyAsText().contains("success"))
+    }
+
+    @Test
+    fun testUnsuccessfulLogin() = testApplication {
+        application {
+            module()
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+        val response = client.post("/login") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(UserLogin("gg", "sd"))
+        }
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertTrue(response.bodyAsText().contains("Incorrect username or password"))
+    }
+
+
 }
