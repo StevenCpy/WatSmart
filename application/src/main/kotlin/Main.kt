@@ -1,31 +1,116 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
-import androidx.compose.material.Button
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.WindowState
+import pages.CalendarPage
+import pages.MainPage
+import pages.NotesPage
+import pages.newsPage
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun display_top(cur_time : String) {
+    Row(modifier = Modifier.height(80.dp).background(color = Color(	0xff333333))) {
+        Image(
+            painter = painterResource("note-taking icon.png"),
+            contentDescription = "logo",
+            modifier = Modifier.fillMaxHeight()
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text("Welcome!", fontSize = 40.sp, color=Color.White, modifier = Modifier.align(alignment = Alignment.CenterVertically))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            val imageModifier = Modifier.size(60.dp).clip(CircleShape)
+
+            Image(
+                painter = painterResource("FB_pfp_icon.jpg"),
+                contentDescription = "pfp",
+                modifier = imageModifier.align(alignment = Alignment.CenterVertically)
+            )
+
+            Column(modifier = Modifier.padding(horizontal=10.dp).fillMaxHeight().align(alignment = Alignment.CenterVertically)) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text("Logged in as:", fontWeight=FontWeight.Bold, color=Color.White)
+                Text("<user_id>", color=Color.White)
+                Text(cur_time, fontSize = 11.sp, color=Color.White)
+            }
+        }
+    }
+}
 
 @Composable
 @Preview
 fun App() {
-    var text by remember { mutableStateOf("Hello, World!") }
+    val pages = listOf(MainPage(), newsPage(), CalendarPage(), NotesPage())
+    var pageNum by remember { mutableStateOf( 0) }
 
     MaterialTheme {
-        Button(onClick = {
-            text = "Hello, Desktop!"
-        }) {
-            Text(text)
+        Box(modifier = Modifier.fillMaxHeight().background(color = Color(0xff121212))) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                // Display current time
+                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                val current = LocalDateTime.now().format(formatter)
+                display_top(current)
+
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(pages[pageNum].pageName + " | ", color=Color.White)
+                    ClickableText(
+                        AnnotatedString("Main page"),
+                        onClick = { pageNum = 0 },
+                        style = TextStyle(color = Color.White)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    ClickableText(
+                        AnnotatedString("News"),
+                        onClick = { pageNum = 1 },
+                        style = TextStyle(color = Color.White)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    ClickableText(
+                        AnnotatedString("Calendar"),
+                        onClick = { pageNum = 2 },
+                        style = TextStyle(color = Color.White)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    ClickableText(
+                        AnnotatedString("Notes"),
+                        onClick = { pageNum = 3 },
+                        style = TextStyle(color = Color.White)
+                    )
+                }
+                Row {
+                    pages[pageNum].display()
+                }
+            }
         }
     }
 }
 
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication) {
+    Window(
+        onCloseRequest = ::exitApplication,
+        state = WindowState(height = 750.dp),
+        title = "Note-taking App",
+        icon = painterResource("note-taking icon.png")
+    ) {
         App()
     }
 }
