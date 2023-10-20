@@ -61,6 +61,12 @@ fun display_top(cur_time : String) {
 fun App() {
     val pages = listOf(MainPage(), newsPage(), CalendarPage(), NotesPage())
     var pageNum by remember { mutableStateOf( 0) }
+    var isLoggedIn by remember { mutableStateOf(false) }
+
+    if (!isLoggedIn) {
+        loginRegistration { isLoggedIn = true }
+        return
+    }
 
     MaterialTheme {
         Box(modifier = Modifier.fillMaxHeight().background(color = Color(0xff121212))) {
