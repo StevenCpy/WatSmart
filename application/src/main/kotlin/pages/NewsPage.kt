@@ -15,6 +15,8 @@ class newsPage : Page() {
     override val pageName = "News"
     @Composable
     override fun display() {
+        val newsInfo = "Default news placeholder"
+
         Column {
             Row {
                 Text("Welcome to $pageName page!", fontSize = 40.sp, color=Color.White)
@@ -24,7 +26,7 @@ class newsPage : Page() {
                 Box(modifier = Modifier.fillMaxWidth().fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333))).background(color = Color.Gray)) {
                     Column{
                         Text("News", modifier = Modifier.fillMaxWidth().padding(5.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-                        Text(http_request())
+                        Text(newsInfo)
                     }
                 }
             }

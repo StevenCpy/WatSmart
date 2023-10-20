@@ -103,6 +103,4 @@ class ApplicationTest {
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("Incorrect username or password"))
     }
-
-
 }
