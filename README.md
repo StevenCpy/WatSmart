@@ -4,4 +4,4 @@
 
 [Team 201 Project Proposal](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Project-Proposal)
 
-[Sprint 1 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-1-release-note)
+[Sprint 1 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-1-Release-Note-(Version-1.0.0))
