@@ -2,10 +2,10 @@ package com.team201.project.server.plugins
 
 import User
 import UserLogin
-import com.team201.project.server.database
 import com.mongodb.ErrorCategory
 import com.mongodb.MongoWriteException
 import com.mongodb.client.model.Filters
+import com.team201.project.server.MongoSingleton
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -27,7 +27,7 @@ fun Application.configureRouting() {
                 name = userBody.name,
                 password = userBody.password,
             )
-            val collection = database.getCollection<User>("users")
+            val collection = MongoSingleton.database.getCollection<User>("users")
             try {
                 collection.insertOne(newUser)
                 call.respond(newUser)
@@ -38,15 +38,14 @@ fun Application.configureRouting() {
                 }
             }
         }
-
-
+        
         // login page post request
         post("/login") {
             val loginParams = call.receive<UserLogin>()
 
             // TODO: use hashed password instead
             // authentication
-            val collection = database.getCollection<User>("users")
+            val collection = MongoSingleton.database.getCollection<User>("users")
             val queryfilter = Filters.and(
                 Filters.eq("username", loginParams.username),
                 Filters.eq("password", loginParams.password))
@@ -59,7 +58,5 @@ fun Application.configureRouting() {
                 call.respond(HttpStatusCode.OK, mapOf("success" to true))
             }
         }
-
-
     }
 }
