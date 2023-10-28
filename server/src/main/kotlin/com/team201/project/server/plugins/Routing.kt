@@ -1,7 +1,9 @@
 package com.team201.project.server.plugins
 
-import User
+import ErrorResponse
+import UserRegistration
 import UserLogin
+import UserLoginRegistrationResponse
 import com.mongodb.ErrorCategory
 import com.mongodb.MongoWriteException
 import com.mongodb.client.model.Filters
@@ -21,41 +23,49 @@ fun Application.configureRouting() {
         }
 
         post("/register") {
-            val userBody = call.receive<User>()
-            val newUser = User(
+            val userBody = call.receive<UserRegistration>()
+            val newUser = UserRegistration(
                 username = userBody.username,
                 name = userBody.name,
                 password = userBody.password,
             )
-            val collection = MongoSingleton.database.getCollection<User>("users")
+            val collection = MongoSingleton.database.getCollection<UserRegistration>("users")
             try {
                 collection.insertOne(newUser)
-                call.respond(newUser)
+                call.respond(UserLoginRegistrationResponse(true))
             } catch (e: MongoWriteException) {
                 if (e.error.category === ErrorCategory.DUPLICATE_KEY) {
-                    call.respond(HttpStatusCode.InternalServerError,
-                        mapOf("error" to "This username already exists. Please try again with a different username."))
+                    call.respond(
+                        HttpStatusCode.InternalServerError,
+                        UserLoginRegistrationResponse(
+                            false,
+                            "This username already exists. Please try again with a different username."
+                        )
+                    )
                 }
             }
         }
-        
+
         // login page post request
         post("/login") {
             val loginParams = call.receive<UserLogin>()
 
             // TODO: use hashed password instead
             // authentication
-            val collection = MongoSingleton.database.getCollection<User>("users")
-            val queryfilter = Filters.and(
+            val collection = MongoSingleton.database.getCollection<UserRegistration>("users")
+            val queryFilter = Filters.and(
                 Filters.eq("username", loginParams.username),
-                Filters.eq("password", loginParams.password))
-            val user = collection.find<User>(queryfilter).firstOrNull()
+                Filters.eq("password", loginParams.password)
+            )
+            val user = collection.find<UserRegistration>(queryFilter).firstOrNull()
 
             if (user == null) {
-                call.respond(HttpStatusCode.BadRequest,
-                    mapOf("error" to "Incorrect username or password. Try again"))
+                call.respond(
+                    HttpStatusCode.BadRequest,
+                    UserLoginRegistrationResponse(false, "Incorrect username or password. Please try again.")
+                )
             } else {
-                call.respond(HttpStatusCode.OK, mapOf("success" to true))
+                call.respond(HttpStatusCode.OK, UserLoginRegistrationResponse(true))
             }
         }
     }
