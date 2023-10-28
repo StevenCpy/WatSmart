@@ -7,29 +7,50 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 
+@Composable
+fun StatusText(userSuccess: String?, userError: String?) {
+    if (userError != null) {
+        Text(text = userError, modifier = Modifier.padding(vertical = 20.dp), color = Color.Red)
+    }
+    if (userSuccess != null) {
+        Text(text = userSuccess, modifier = Modifier.padding(vertical = 20.dp), color = Color(75, 181, 67))
+    }
+}
 
 @Composable
 @Preview
-fun loginRegistration(onlogin: () -> Unit) {
+fun loginRegistration(
+    onLogin: (username: String, password: String) -> Unit,
+    onRegister: (username: String, name: String, password: String) -> Unit,
+    userSuccess: String?,
+    userError: String?
+) {
     var username by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var password2 by remember { mutableStateOf("") }
+    var passwordConfirmation by remember { mutableStateOf("") }
     var isLogin by remember { mutableStateOf(true) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (isLogin) {
-            Text(text = "Login")
+            Text(
+                text = "Login",
+                modifier = Modifier.padding(vertical = 20.dp)
+            )
         } else {
-            Text(text = "Register")
+            Text(text = "Register", modifier = Modifier.padding(vertical = 20.dp))
         }
         TextField(
             value = username,
@@ -44,15 +65,29 @@ fun loginRegistration(onlogin: () -> Unit) {
         )
         if (!isLogin) {
             TextField(
-                value = password2,
-                onValueChange = { password2 = it },
+                value = passwordConfirmation,
+                onValueChange = { passwordConfirmation = it },
                 label = { Text("Confirm Password") },
                 visualTransformation = PasswordVisualTransformation()
             )
+            TextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Name") },
+            )
         }
+        StatusText(userSuccess, userError)
         Button(
+            enabled = (isLogin && username.trim()
+                .isNotEmpty() && password.length >= 6) || (!isLogin && username.trim()
+                .isNotEmpty() && password.length >= 6 && passwordConfirmation.length >= 6 && password == passwordConfirmation && name.trim()
+                .isNotEmpty()),
             onClick = {
-                onlogin()
+                if (isLogin) {
+                    onLogin(username, password)
+                } else {
+                    onRegister(username, name, password)
+                }
             }
         ) {
             if (isLogin) {

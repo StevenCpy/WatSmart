@@ -1,7 +1,7 @@
 package com.team201.project.server
 
-import User
 import UserLogin
+import UserRegistration
 import com.team201.project.server.plugins.configureRouting
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
@@ -24,7 +24,6 @@ class ApplicationTest {
 
     @Test
     fun testInvalidRegistrationUsername() = testApplication {
-        // TODO: add mock for setupMongoDatabase() so it doesn't run during testing
         application {
             module()
         }
@@ -36,7 +35,7 @@ class ApplicationTest {
         val response = client.post("/register") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(User(" ", "test", "test password"))
+            setBody(UserRegistration(" ", "test", "test password"))
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("The username cannot be empty."))
@@ -44,7 +43,6 @@ class ApplicationTest {
 
     @Test
     fun testInvalidRegistrationPassword() = testApplication {
-        // TODO: add mock for setupMongoDatabase() so it doesn't run during testing
         application {
             module()
         }
@@ -56,12 +54,11 @@ class ApplicationTest {
         val response = client.post("/register") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(User("test username", "test", "123"))
+            setBody(UserRegistration("test username", "test", "123"))
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("The password should be more than 6 characters in length."))
     }
-
 
     @Test
     fun testSuccessfulLogin() = testApplication {

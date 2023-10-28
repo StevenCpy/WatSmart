@@ -1,7 +1,8 @@
 package com.team201.project.server
 
-import User
+import ErrorResponse
 import UserLogin
+import UserRegistration
 import com.team201.project.server.plugins.configureRouting
 import com.team201.project.server.plugins.configureSecurity
 import io.ktor.http.*
@@ -23,7 +24,7 @@ fun main() {
 fun Application.module() {
     install(RequestValidation) {
         // validate registration input
-        validate<User> { user ->
+        validate<UserRegistration> { user ->
             if (user.password.length < 6)
                 ValidationResult.Invalid("The password should be more than 6 characters in length.")
             else if (user.username.trim().isEmpty()) {
@@ -34,18 +35,18 @@ fun Application.module() {
 
         // validate login input
         validate<UserLogin> { loginParams ->
-            if (loginParams.username.isEmpty()) {
-                ValidationResult.Invalid("The username cannot be empty")
+            if (loginParams.username.trim().isEmpty()) {
+                ValidationResult.Invalid("The username cannot be empty.")
             }
             else if (loginParams.password.isEmpty()) {
-                ValidationResult.Invalid("The password cannot be empty")
+                ValidationResult.Invalid("The password cannot be empty.")
             }
             else ValidationResult.Valid
         }
     }
     install(StatusPages) {
         exception<RequestValidationException> { call, cause ->
-            call.respond(HttpStatusCode.BadRequest, mapOf("error" to cause.reasons.joinToString()))
+            call.respond(HttpStatusCode.BadRequest, ErrorResponse(cause.reasons.joinToString()))
         }
     }
     install(ContentNegotiation) {

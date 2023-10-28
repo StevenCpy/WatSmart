@@ -1,7 +1,7 @@
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class User(
+data class UserRegistration(
     // unique index created via MongoDB UI
     val username: String,
     val name: String,
