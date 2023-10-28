@@ -14,10 +14,9 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
 
-// single database connection
-val database = setupMongoDatabase()
-
 fun main() {
+    // setup single database connection
+    MongoSingleton.database
     embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module).start(wait = true)
 }
 
