@@ -87,9 +87,6 @@ fun loginRegistration(
                     onLogin(username, password)
                 } else {
                     onRegister(username, name, password)
-                    if (userSuccess != null) {
-                        isLogin = !isLogin
-                    }
                 }
             }
         ) {

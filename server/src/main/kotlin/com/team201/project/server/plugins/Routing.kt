@@ -1,6 +1,5 @@
 package com.team201.project.server.plugins
 
-import ErrorResponse
 import UserRegistration
 import UserLogin
 import UserLoginRegistrationResponse
