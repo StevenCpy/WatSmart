@@ -1,8 +1,11 @@
 package com.team201.project.server
 
+import Note
+import NoteResponse
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
+import io.ktor.client.call.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -99,5 +102,95 @@ class ApplicationTest {
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("Incorrect username or password"))
+    }
+
+    @Test
+    fun testUnsuccessfulNoteCreationMissingUsername() = testApplication {
+        application {
+            module()
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+        val response = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note(" ", "some title", "some content"))
+        }
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertTrue(response.bodyAsText().contains("You need to be authenticated to create/update notes"))
+    }
+
+    @Test
+    fun testUnsuccessfulNoteCreationMissingTitle() = testApplication {
+        application {
+            module()
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+        val response = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note("test", "", "some content"))
+        }
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertTrue(response.bodyAsText().contains("A title is required for a note"))
+    }
+
+    @Test
+    fun testSuccessfulNoteCreation() = testApplication {
+        application {
+            module()
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+        val response = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note("johnDoe", "some title", "some content"))
+        }
+        assertEquals(HttpStatusCode.OK, response.status)
+    }
+
+    @Test
+    fun testSuccessfulNoteUpdate() = testApplication {
+        application {
+            module()
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        // create a note
+        val createResponse = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note("johnDoe", "some title", "some content"))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+        assertTrue(createResponse.body<NoteResponse>().noteId != null)
+
+        // update the note
+        val updateResponse = client.put("/notes/${createResponse.body<NoteResponse>().noteId}") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note("johnDoe", "some updated title", "some updated content"))
+        }
+        assertEquals(HttpStatusCode.OK, updateResponse.status)
+        assertTrue(updateResponse.body<NoteResponse>().success)
     }
 }

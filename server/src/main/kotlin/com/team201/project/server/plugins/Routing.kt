@@ -78,10 +78,11 @@ fun Application.configureRouting() {
         post("/notes") {
             val noteBody = call.receive<Note>()
             val newNote = Note(
-                userId = noteBody.userId,
+                username = noteBody.username,
                 title = noteBody.title,
                 content = noteBody.content,
             )
+            // TODO: add check/constraint for username and make sure it exists
             val collection = MongoSingleton.database.getCollection<Note>("notes")
             try {
                 val res = collection.insertOne(newNote)

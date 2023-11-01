@@ -1,6 +1,7 @@
 package com.team201.project.server
 
 import ErrorResponse
+import Note
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
@@ -43,6 +44,17 @@ fun Application.module() {
             }
             else if (loginParams.password.isEmpty()) {
                 ValidationResult.Invalid("The password cannot be empty.")
+            }
+            else ValidationResult.Valid
+        }
+
+        // validate notes input
+        validate<Note> { noteParams ->
+            if (noteParams.username.trim().isEmpty()) {
+                ValidationResult.Invalid("You need to be authenticated to create/update notes.")
+            }
+            else if (noteParams.title.isEmpty()) {
+                ValidationResult.Invalid("A title is required for a note.")
             }
             else ValidationResult.Valid
         }
