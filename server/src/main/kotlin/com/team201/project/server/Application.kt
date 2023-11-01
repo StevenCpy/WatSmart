@@ -1,6 +1,7 @@
 package com.team201.project.server
 
 import ErrorResponse
+import Note
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
@@ -14,6 +15,8 @@ import io.ktor.server.plugins.requestvalidation.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 
 fun main() {
     // setup single database connection
@@ -21,6 +24,7 @@ fun main() {
     embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module).start(wait = true)
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 fun Application.module() {
     install(RequestValidation) {
         // validate registration input
@@ -43,6 +47,17 @@ fun Application.module() {
             }
             else ValidationResult.Valid
         }
+
+        // validate notes input
+        validate<Note> { noteParams ->
+            if (noteParams.username.trim().isEmpty()) {
+                ValidationResult.Invalid("You need to be authenticated to create/update notes.")
+            }
+            else if (noteParams.title.isEmpty()) {
+                ValidationResult.Invalid("A title is required for a note.")
+            }
+            else ValidationResult.Valid
+        }
     }
     install(StatusPages) {
         exception<RequestValidationException> { call, cause ->
@@ -50,7 +65,9 @@ fun Application.module() {
         }
     }
     install(ContentNegotiation) {
-        json()
+        json(Json {
+            explicitNulls = false
+        })
     }
     configureSecurity()
     configureRouting()

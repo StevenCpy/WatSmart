@@ -1,11 +1,15 @@
 package com.team201.project.server.plugins
 
+import Note
+import NoteResponse
 import UserRegistration
 import UserLogin
 import UserLoginRegistrationResponse
 import com.mongodb.ErrorCategory
 import com.mongodb.MongoWriteException
 import com.mongodb.client.model.Filters
+import com.mongodb.client.model.UpdateOptions
+import com.mongodb.client.model.Updates
 import com.team201.project.server.MongoSingleton
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -13,6 +17,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.coroutines.flow.firstOrNull
+import org.bson.types.ObjectId
 
 
 fun Application.configureRouting() {
@@ -21,6 +26,7 @@ fun Application.configureRouting() {
             call.respondText("Hello World!")
         }
 
+        // endpoint for user registration
         post("/register") {
             val userBody = call.receive<UserRegistration>()
             val newUser = UserRegistration(
@@ -45,7 +51,7 @@ fun Application.configureRouting() {
             }
         }
 
-        // login page post request
+        // endpoint for user login
         post("/login") {
             val loginParams = call.receive<UserLogin>()
 
@@ -65,6 +71,56 @@ fun Application.configureRouting() {
                 )
             } else {
                 call.respond(HttpStatusCode.OK, UserLoginRegistrationResponse(true))
+            }
+        }
+
+        // endpoint for note creation
+        post("/notes") {
+            val noteBody = call.receive<Note>()
+            val newNote = Note(
+                username = noteBody.username,
+                title = noteBody.title,
+                content = noteBody.content,
+            )
+            // TODO: add check/constraint for username and make sure it exists
+            val collection = MongoSingleton.database.getCollection<Note>("notes")
+            try {
+                val res = collection.insertOne(newNote)
+                call.respond(NoteResponse(res.insertedId?.asObjectId()?.value.toString(), true))
+            } catch (e: MongoWriteException) {
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    NoteResponse(
+                        null,
+                        false,
+                        e.message
+                    )
+                )
+            }
+        }
+
+        // endpoint for note update
+        put("/notes/{noteId}") {
+            if (call.parameters["noteId"] != null) {
+                val noteBody = call.receive<Note>()
+                val collection = MongoSingleton.database.getCollection<Note>("notes")
+                try {
+                    collection.updateOne(
+                        Filters.eq("_id", ObjectId(call.parameters["noteId"])),
+                        Updates.combine(Updates.set("title", noteBody.title), Updates.set("content", noteBody.content)),
+                        UpdateOptions().upsert(true)
+                    )
+                    call.respond(NoteResponse(call.parameters["noteId"], true))
+                } catch (e: MongoWriteException) {
+                    call.respond(
+                        HttpStatusCode.InternalServerError,
+                        NoteResponse(
+                            null,
+                            false,
+                            e.message
+                        )
+                    )
+                }
             }
         }
     }
