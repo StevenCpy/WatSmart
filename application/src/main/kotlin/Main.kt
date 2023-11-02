@@ -29,10 +29,7 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import pages.CalendarPage
-import pages.MainPage
-import pages.NotesPage
-import pages.newsPage
+import pages.*
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -82,7 +79,7 @@ fun App() {
         }
     }
 
-    val pages = listOf(MainPage(), newsPage(), CalendarPage(), NotesPage())
+    val pages = listOf(MainPage(), NewsPage(), CalendarPage(), NotesPage())
     var pageNum by remember { mutableStateOf(0) }
 
     // Login + Registration
