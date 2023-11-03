@@ -22,9 +22,6 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import okio.Path.Companion.toPath
-import java.awt.Desktop
-import java.net.URI
 
 fun fetchNews(): List<NewsArticle>? {
     val client = HttpClient(CIO) {
