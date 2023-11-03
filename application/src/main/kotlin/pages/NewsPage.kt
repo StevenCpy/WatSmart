@@ -69,7 +69,7 @@ fun NewsItem(article: NewsArticle) {
 class NewsPage : Page() {
     override val pageName = "News"
 
-    val newsList = fetchNews()
+    private val newsList = fetchNews()
 
     @Composable
     override fun display() {
