@@ -1,0 +1,1 @@
+const val NEWS_TOKEN = "c445236a8e214462b34c4ba0c11066c6";
