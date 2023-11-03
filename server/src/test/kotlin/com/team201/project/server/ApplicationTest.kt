@@ -192,5 +192,199 @@ class ApplicationTest {
         }
         assertEquals(HttpStatusCode.OK, updateResponse.status)
         assertTrue(updateResponse.body<NoteResponse>().success)
+
+        // delete note
+        val testNoteId = createResponse.body<NoteResponse>().noteId
+        val deleteResponse = client.delete("/notes/$testNoteId")
+        assertEquals(HttpStatusCode.OK, deleteResponse.status)
+        assertTrue(deleteResponse.body<NoteResponse>().success)
+    }
+
+    @Test
+    fun testUserNoteRetrieve() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        val testUserName = "ls"
+        val testNoteTitle = "teacher's archive"
+        val testNoteContent = "Do not despair"
+        val noteIds = mutableListOf<String>()
+
+        // Create two notes for the user
+        repeat(2) {
+            val createResponse = client.post("/notes") {
+                contentType(ContentType.Application.Json)
+                accept(ContentType.Application.Json)
+                setBody(Note(testUserName, testNoteTitle, testNoteContent))
+            }
+            assertEquals(HttpStatusCode.OK, createResponse.status)
+            val noteResponse = createResponse.body<NoteResponse>()
+            assertNotNull(noteResponse.noteId)
+            noteIds.add(noteResponse.noteId!!)
+        }
+
+        // retrieve notes
+        val retrieveResponse = client.get("/notes?userName=$testUserName") {
+            accept(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.OK, retrieveResponse.status)
+        val notes = retrieveResponse.body<List<Note>>()
+        assertTrue(notes.size >= 2)
+
+        // Delete the test entries
+        noteIds.forEach { testNoteId ->
+            val deleteResponse = client.delete("/notes/$testNoteId") {
+                accept(ContentType.Application.Json)
+            }
+            assertEquals(HttpStatusCode.OK, deleteResponse.status, "Failed to delete note with ID: $testNoteId")
+            val deleteNoteResponse = deleteResponse.body<NoteResponse>()
+            assertTrue(deleteNoteResponse.success, "Delete operation was not successful for note with ID: $testNoteId")
+        }
+    }
+
+    @Test
+    fun testSuccessfulNoteRetrieve() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        // create a note
+        val testUserName = "Umm"
+        val testNoteTitle = "teacher's archive"
+        val testNoteContent = "Do not despair"
+        val createResponse = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note(testUserName, testNoteTitle, testNoteContent))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+        assertTrue(createResponse.body<NoteResponse>().noteId != null)
+
+        // test retrieve
+        val testNoteId = createResponse.body<NoteResponse>().noteId
+        val retrieveResponse = client.get("/notes/$testNoteId") {
+            accept(ContentType.Application.Json)
+        }
+        val retrieveUser = retrieveResponse.body<Note>().username
+        assertEquals(HttpStatusCode.OK, retrieveResponse.status)
+        assertEquals(retrieveUser, testUserName)
+
+        // delete testUser
+        val deleteResponse = client.delete("/notes/$testNoteId")
+        assertEquals(HttpStatusCode.OK, deleteResponse.status)
+        assertTrue(deleteResponse.body<NoteResponse>().success)
+    }
+
+    @Test
+    fun testUnsuccessfulNoteRetrieve() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        // create a note
+        val testUserName = "oppenheimer"
+        val testNoteTitle = "New Mexico"
+        val testNoteContent = "I am become death, destroyer of the world"
+        val createResponse = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note(testUserName, testNoteTitle, testNoteContent))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+        assertTrue(createResponse.body<NoteResponse>().noteId != null)
+        val testNoteId = createResponse.body<NoteResponse>().noteId
+
+        // test not found access
+        val randomID = "6542ad8545269b76f2eb2000"
+        val notFoundResponse = client.get("/notes/$randomID") {
+            accept(ContentType.Application.Json)
+        }
+        assertNull(notFoundResponse.bodyAsText().ifBlank { null })
+
+        // test missing id
+        val missingResponse = client.get("/notes") {
+            accept(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.BadRequest, missingResponse.status)
+        assertTrue(!missingResponse.body<NoteResponse>().success)
+
+        // test incorrect id
+        val incorrectId = "zzzzzzzzzz"
+        val incorrectIdResponse = client.get("/notes/$incorrectId") {
+            accept(ContentType.Application.Json)
+            contentType(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.BadRequest, incorrectIdResponse.status)
+        assertTrue(!incorrectIdResponse.body<NoteResponse>().success)
+
+        // delete test entry
+        val deleteResponse = client.delete("/notes/$testNoteId")
+        assertEquals(HttpStatusCode.OK, deleteResponse.status, "hereeeeeeeee")
+        assertTrue(deleteResponse.body<NoteResponse>().success)
+    }
+
+    @Test
+    fun testDelete() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        // create a note
+        val testUserName = "TwinLannister"
+        val testNoteTitle = "Casterly Rock"
+        val testNoteContent = "????"
+        val createResponse = client.post("/notes") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Note(testUserName, testNoteTitle, testNoteContent))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+        assertTrue(createResponse.body<NoteResponse>().noteId != null)
+        val testNoteId = createResponse.body<NoteResponse>().noteId
+
+        // not found
+        val randomID = "6542ad8545269b76f2eb2000"
+        val notFoundResponse = client.delete("/notes/$randomID"){}
+        assertEquals(HttpStatusCode.NotFound, notFoundResponse.status)
+        assertTrue(!notFoundResponse.body<NoteResponse>().success)
+
+        // test incorrect id
+        val incorrectId = "afoihoah"
+        val incorrectIdResponse = client.delete("/notes/$incorrectId") {
+            accept(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.BadRequest, incorrectIdResponse.status)
+        assertTrue(!incorrectIdResponse.body<NoteResponse>().success)
+
+        // delete
+        val deleteResponse = client.delete("/notes/$testNoteId")
+        assertEquals(HttpStatusCode.OK, deleteResponse.status)
+        assertTrue(deleteResponse.body<NoteResponse>().success)
+
     }
 }

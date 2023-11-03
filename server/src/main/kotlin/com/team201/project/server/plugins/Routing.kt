@@ -17,6 +17,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.toList
 import org.bson.types.ObjectId
 
 
@@ -121,6 +122,81 @@ fun Application.configureRouting() {
                         )
                     )
                 }
+            }
+        }
+
+
+        // endpoint for retrieve all the notes of a user
+        get("/notes") {
+            val userName = call.request.queryParameters["username"]
+            if (userName == null) {
+                call.respond(HttpStatusCode.BadRequest, NoteResponse(noteId = "", success = false,
+                    error = "missing user name"))
+                return@get
+            }
+            val collection = MongoSingleton.database.getCollection<Note>("notes")
+            val notes = collection.find(Filters.eq("username", userName.trim())).toList()
+
+            call.respond(HttpStatusCode.OK, notes)
+        }
+
+        // endpoint for retrieve a specific note
+        // assume the user has authority
+        get("/notes/{noteId}") {
+            val noteId = call.parameters["noteId"]
+            if (noteId == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, NoteResponse(
+                        noteId = null, success = false,
+                        error = "missing noteId"
+                    )
+                )
+                return@get
+            }
+
+            try {
+                val collection = MongoSingleton.database.getCollection<Note>("notes")
+                val note = collection.find(Filters.eq("_id", ObjectId(noteId))).firstOrNull()
+                call.respond(HttpStatusCode.OK, note ?: return@get)
+            } catch (e: IllegalArgumentException) {
+                call.respond(HttpStatusCode.BadRequest, NoteResponse(
+                    noteId = "",
+                    success = false,
+                    error = "Invalid noteId format"
+                ))
+            }
+        }
+
+        // endpoint for deleting the node
+        // assume safe client-side access
+        delete("/notes/{noteId}") {
+            val noteId = call.parameters["noteId"]
+            if (noteId == null) {
+                call.respond(HttpStatusCode.BadRequest, NoteResponse(noteId = null, success = false,
+                    error = "missing noteId"))
+            }
+
+            val collection = MongoSingleton.database.getCollection<Note>("notes")
+            try {
+                val objectId = ObjectId(noteId)
+                val queryFilter = Filters.and(
+                    Filters.eq("_id", objectId)
+                )
+
+                val result = collection.deleteOne(queryFilter)
+
+                if (result.deletedCount > 0) {
+                    call.respond(HttpStatusCode.OK, NoteResponse(noteId, true))
+                } else {
+                    call.respond(HttpStatusCode.NotFound, NoteResponse(noteId, false,"note not found"))
+                }
+
+            } catch (e: IllegalArgumentException) {
+                call.respond(HttpStatusCode.BadRequest, NoteResponse(
+                    noteId = "",
+                    success = false,
+                    error = "Invalid noteId format"
+                ))
             }
         }
     }
