@@ -2,6 +2,7 @@ package com.team201.project.server
 
 import ErrorResponse
 import Note
+import Task
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
@@ -59,7 +60,12 @@ fun Application.module() {
             else ValidationResult.Valid
         }
 
-
+        validate<Task> { taskParams ->
+            if (taskParams.deadline < System.currentTimeMillis() / 1000) {
+                ValidationResult.Invalid("The task deadline cannot be in the past.")
+            }
+            else ValidationResult.Valid
+        }
     }
     install(StatusPages) {
         exception<RequestValidationException> { call, cause ->

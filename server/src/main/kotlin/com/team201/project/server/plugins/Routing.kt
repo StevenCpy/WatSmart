@@ -2,6 +2,8 @@ package com.team201.project.server.plugins
 
 import Note
 import NoteResponse
+import Task
+import TaskResponse
 import UserRegistration
 import UserLogin
 import UserLoginRegistrationResponse
@@ -102,41 +104,50 @@ fun Application.configureRouting() {
 
         // endpoint for note update
         put("/notes/{noteId}") {
-            if (call.parameters["noteId"] != null) {
-                val noteBody = call.receive<Note>()
-                val collection = MongoSingleton.database.getCollection<Note>("notes")
-                try {
-                    collection.updateOne(
-                        Filters.eq("_id", ObjectId(call.parameters["noteId"])),
-                        Updates.combine(Updates.set("title", noteBody.title), Updates.set("content", noteBody.content)),
-                        UpdateOptions().upsert(true)
+            val noteId = call.parameters["noteId"]
+            if (noteId == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, NoteResponse(
+                        noteId = null, success = false,
+                        error = "missing noteId"
                     )
-                    call.respond(NoteResponse(call.parameters["noteId"], true))
-                } catch (e: MongoWriteException) {
-                    call.respond(
-                        HttpStatusCode.InternalServerError,
-                        NoteResponse(
-                            null,
-                            false,
-                            e.message
-                        )
+                )
+            }
+            val noteBody = call.receive<Note>()
+            val collection = MongoSingleton.database.getCollection<Note>("notes")
+            try {
+                collection.updateOne(
+                    Filters.eq("_id", ObjectId(noteId)),
+                    Updates.combine(Updates.set("title", noteBody.title), Updates.set("content", noteBody.content)),
+                    UpdateOptions().upsert(true)
+                )
+                call.respond(NoteResponse(noteId, true))
+            } catch (e: MongoWriteException) {
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    NoteResponse(
+                        null,
+                        false,
+                        e.message
                     )
-                }
+                )
             }
         }
-
 
         // endpoint for retrieve all the notes of a user
         get("/notes") {
             val userName = call.request.queryParameters["username"]
             if (userName == null) {
-                call.respond(HttpStatusCode.BadRequest, NoteResponse(noteId = "", success = false,
-                    error = "missing user name"))
+                call.respond(
+                    HttpStatusCode.BadRequest, NoteResponse(
+                        noteId = null, success = false,
+                        error = "missing user name"
+                    )
+                )
                 return@get
             }
             val collection = MongoSingleton.database.getCollection<Note>("notes")
             val notes = collection.find(Filters.eq("username", userName.trim())).toList()
-
             call.respond(HttpStatusCode.OK, notes)
         }
 
@@ -153,17 +164,18 @@ fun Application.configureRouting() {
                 )
                 return@get
             }
-
             try {
                 val collection = MongoSingleton.database.getCollection<Note>("notes")
                 val note = collection.find(Filters.eq("_id", ObjectId(noteId))).firstOrNull()
                 call.respond(HttpStatusCode.OK, note ?: return@get)
             } catch (e: IllegalArgumentException) {
-                call.respond(HttpStatusCode.BadRequest, NoteResponse(
-                    noteId = "",
-                    success = false,
-                    error = "Invalid noteId format"
-                ))
+                call.respond(
+                    HttpStatusCode.BadRequest, NoteResponse(
+                        noteId = null,
+                        success = false,
+                        error = "Invalid noteId format"
+                    )
+                )
             }
         }
 
@@ -172,8 +184,12 @@ fun Application.configureRouting() {
         delete("/notes/{noteId}") {
             val noteId = call.parameters["noteId"]
             if (noteId == null) {
-                call.respond(HttpStatusCode.BadRequest, NoteResponse(noteId = null, success = false,
-                    error = "missing noteId"))
+                call.respond(
+                    HttpStatusCode.BadRequest, NoteResponse(
+                        noteId = null, success = false,
+                        error = "missing noteId"
+                    )
+                )
             }
 
             val collection = MongoSingleton.database.getCollection<Note>("notes")
@@ -184,19 +200,80 @@ fun Application.configureRouting() {
                 )
 
                 val result = collection.deleteOne(queryFilter)
-
                 if (result.deletedCount > 0) {
                     call.respond(HttpStatusCode.OK, NoteResponse(noteId, true))
                 } else {
-                    call.respond(HttpStatusCode.NotFound, NoteResponse(noteId, false,"note not found"))
+                    call.respond(HttpStatusCode.NotFound, NoteResponse(noteId, false, "note not found"))
                 }
-
             } catch (e: IllegalArgumentException) {
-                call.respond(HttpStatusCode.BadRequest, NoteResponse(
-                    noteId = "",
-                    success = false,
-                    error = "Invalid noteId format"
-                ))
+                call.respond(
+                    HttpStatusCode.BadRequest, NoteResponse(
+                        noteId = null,
+                        success = false,
+                        error = "Invalid noteId format"
+                    )
+                )
+            }
+        }
+
+        post("/tasks") {
+            val taskBody = call.receive<Task>()
+            val newTask = Task(
+                username = taskBody.username,
+                title = taskBody.title,
+                description = taskBody.description,
+                deadline = taskBody.deadline,
+                isFinished = taskBody.isFinished
+            )
+            val collection = MongoSingleton.database.getCollection<Task>("tasks")
+            try {
+                val res = collection.insertOne(newTask)
+                call.respond(TaskResponse(res.insertedId?.asObjectId()?.value.toString(), true))
+            } catch (e: MongoWriteException) {
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    TaskResponse(
+                        null,
+                        false,
+                        e.message
+                    )
+                )
+            }
+        }
+
+        put("/tasks/{taskId}") {
+            val taskId = call.parameters["taskId"]
+            if (taskId == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, TaskResponse(
+                        null, false,
+                        error = "missing taskId"
+                    )
+                )
+            }
+            val taskBody = call.receive<Task>()
+            val collection = MongoSingleton.database.getCollection<Task>("tasks")
+            try {
+                collection.updateOne(
+                    Filters.eq("_id", ObjectId(taskId)),
+                    Updates.combine(
+                        Updates.set("title", taskBody.title),
+                        Updates.set("description", taskBody.description),
+                        Updates.set("deadline", taskBody.deadline),
+                        Updates.set("isFinished", taskBody.isFinished)
+                    ),
+                    UpdateOptions().upsert(true)
+                )
+                call.respond(TaskResponse(taskId, true))
+            } catch (e: MongoWriteException) {
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    TaskResponse(
+                        null,
+                        false,
+                        e.message
+                    )
+                )
             }
         }
     }
