@@ -2,6 +2,8 @@ package com.team201.project.server
 
 import Note
 import NoteResponse
+import Task
+import TaskResponse
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
@@ -343,7 +345,7 @@ class ApplicationTest {
     }
 
     @Test
-    fun testDelete() = testApplication {
+    fun testDeleteNote() = testApplication {
         application {
             module() // Assuming module() sets up your routing
         }
@@ -369,7 +371,7 @@ class ApplicationTest {
 
         // not found
         val randomID = "6542ad8545269b76f2eb2000"
-        val notFoundResponse = client.delete("/notes/$randomID"){}
+        val notFoundResponse = client.delete("/notes/$randomID") {}
         assertEquals(HttpStatusCode.NotFound, notFoundResponse.status)
         assertTrue(!notFoundResponse.body<NoteResponse>().success)
 
@@ -385,6 +387,77 @@ class ApplicationTest {
         val deleteResponse = client.delete("/notes/$testNoteId")
         assertEquals(HttpStatusCode.OK, deleteResponse.status)
         assertTrue(deleteResponse.body<NoteResponse>().success)
+    }
 
+    @Test
+    fun testCreateTaskWithInvalidDeadline() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        val response = client.post("/tasks") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Task("test", "task title", "task description", System.currentTimeMillis() / 1000 - 1, false))
+        }
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertTrue(response.bodyAsText().contains("The task deadline cannot be in the past"))
+    }
+
+    @Test
+    fun testCreateTask() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        val response = client.post("/tasks") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Task("test", "task title", "task description", System.currentTimeMillis() / 1000 + 100, false))
+        }
+        assertEquals(HttpStatusCode.OK, response.status)
+        // TODO: get task and confirm the title/description matches after get endpoint is done
+        // TODO: delete task after delete endpoint is done
+    }
+
+    @Test
+    fun testUpdateTask() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        val createResponse = client.post("/tasks") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Task("test", "task title", "task description", System.currentTimeMillis() / 1000 + 100, false))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+
+        val updateResponse = client.put("/tasks/${createResponse.body<TaskResponse>().taskId}") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(Task("test", "updated title", "updated description", System.currentTimeMillis() / 1000 + 100, true))
+        }
+        assertEquals(HttpStatusCode.OK, updateResponse.status)
+        // TODO: get task and confirm the title/description matches after get endpoint is done
+        // TODO: delete task after delete endpoint is done
     }
 }
