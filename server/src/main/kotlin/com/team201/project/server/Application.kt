@@ -2,7 +2,9 @@ package com.team201.project.server
 
 import ErrorResponse
 import Note
+import NoteClient
 import Task
+import TaskClient
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
@@ -50,7 +52,7 @@ fun Application.module() {
         }
 
         // validate notes input
-        validate<Note> { noteParams ->
+        validate<NoteClient> { noteParams ->
             if (noteParams.username.trim().isEmpty()) {
                 ValidationResult.Invalid("You need to be authenticated to create/update notes.")
             }
@@ -60,7 +62,7 @@ fun Application.module() {
             else ValidationResult.Valid
         }
 
-        validate<Task> { taskParams ->
+        validate<TaskClient> { taskParams ->
             if (taskParams.deadline < System.currentTimeMillis() / 1000) {
                 ValidationResult.Invalid("The task deadline cannot be in the past.")
             }

@@ -1,8 +1,10 @@
 package com.team201.project.server
 
 import Note
+import NoteClient
 import NoteResponse
 import Task
+import TaskClient
 import TaskResponse
 import UserLogin
 import UserRegistration
@@ -14,6 +16,7 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.testing.*
+import org.bson.types.ObjectId
 import kotlin.test.*
 
 class ApplicationTest {
@@ -120,7 +123,7 @@ class ApplicationTest {
         val response = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note(" ", "some title", "some content"))
+            setBody(NoteClient("", "some title", "some content"))
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("You need to be authenticated to create/update notes"))
@@ -140,7 +143,7 @@ class ApplicationTest {
         val response = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note("test", "", "some content"))
+            setBody(NoteClient("test", "", "some content"))
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("A title is required for a note"))
@@ -160,7 +163,7 @@ class ApplicationTest {
         val response = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note("johnDoe", "some title", "some content"))
+            setBody(NoteClient("johnDoe", "some title", "some content"))
         }
         assertEquals(HttpStatusCode.OK, response.status)
     }
@@ -181,16 +184,17 @@ class ApplicationTest {
         val createResponse = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note("johnDoe", "some title", "some content"))
+            setBody(NoteClient("johnDoe", "some title", "some content"))
         }
         assertEquals(HttpStatusCode.OK, createResponse.status)
         assertTrue(createResponse.body<NoteResponse>().noteId != null)
 
         // update the note
-        val updateResponse = client.put("/notes/${createResponse.body<NoteResponse>().noteId}") {
+        val noteId = createResponse.body<NoteResponse>().noteId
+        val updateResponse = client.put("/notes/${noteId}") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note("johnDoe", "some updated title", "some updated content"))
+            setBody(NoteClient("johnDoe", "some updated title", "some updated content"))
         }
         assertEquals(HttpStatusCode.OK, updateResponse.status)
         assertTrue(updateResponse.body<NoteResponse>().success)
@@ -224,7 +228,7 @@ class ApplicationTest {
             val createResponse = client.post("/notes") {
                 contentType(ContentType.Application.Json)
                 accept(ContentType.Application.Json)
-                setBody(Note(testUserName, testNoteTitle, testNoteContent))
+                setBody(NoteClient(testUserName, testNoteTitle, testNoteContent))
             }
             assertEquals(HttpStatusCode.OK, createResponse.status)
             val noteResponse = createResponse.body<NoteResponse>()
@@ -270,7 +274,7 @@ class ApplicationTest {
         val createResponse = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note(testUserName, testNoteTitle, testNoteContent))
+            setBody(NoteClient(testUserName, testNoteTitle, testNoteContent))
         }
         assertEquals(HttpStatusCode.OK, createResponse.status)
         assertTrue(createResponse.body<NoteResponse>().noteId != null)
@@ -309,7 +313,7 @@ class ApplicationTest {
         val createResponse = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note(testUserName, testNoteTitle, testNoteContent))
+            setBody(NoteClient(testUserName, testNoteTitle, testNoteContent))
         }
         assertEquals(HttpStatusCode.OK, createResponse.status)
         assertTrue(createResponse.body<NoteResponse>().noteId != null)
@@ -327,7 +331,6 @@ class ApplicationTest {
             accept(ContentType.Application.Json)
         }
         assertEquals(HttpStatusCode.BadRequest, missingResponse.status)
-        assertTrue(!missingResponse.body<NoteResponse>().success)
 
         // test incorrect id
         val incorrectId = "zzzzzzzzzz"
@@ -336,7 +339,7 @@ class ApplicationTest {
             contentType(ContentType.Application.Json)
         }
         assertEquals(HttpStatusCode.BadRequest, incorrectIdResponse.status)
-        assertTrue(!incorrectIdResponse.body<NoteResponse>().success)
+        assertTrue(incorrectIdResponse.bodyAsText().contains("Invalid noteId format"))
 
         // delete test entry
         val deleteResponse = client.delete("/notes/$testNoteId")
@@ -363,7 +366,7 @@ class ApplicationTest {
         val createResponse = client.post("/notes") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Note(testUserName, testNoteTitle, testNoteContent))
+            setBody(NoteClient(testUserName, testNoteTitle, testNoteContent))
         }
         assertEquals(HttpStatusCode.OK, createResponse.status)
         assertTrue(createResponse.body<NoteResponse>().noteId != null)
@@ -373,7 +376,7 @@ class ApplicationTest {
         val randomID = "6542ad8545269b76f2eb2000"
         val notFoundResponse = client.delete("/notes/$randomID") {}
         assertEquals(HttpStatusCode.NotFound, notFoundResponse.status)
-        assertTrue(!notFoundResponse.body<NoteResponse>().success)
+        assertTrue(notFoundResponse.bodyAsText().contains("note not found"))
 
         // test incorrect id
         val incorrectId = "afoihoah"
@@ -381,7 +384,7 @@ class ApplicationTest {
             accept(ContentType.Application.Json)
         }
         assertEquals(HttpStatusCode.BadRequest, incorrectIdResponse.status)
-        assertTrue(!incorrectIdResponse.body<NoteResponse>().success)
+        assertTrue(incorrectIdResponse.bodyAsText().contains("Invalid noteId format"))
 
         // delete
         val deleteResponse = client.delete("/notes/$testNoteId")
@@ -404,7 +407,7 @@ class ApplicationTest {
         val response = client.post("/tasks") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Task("test", "task title", "task description", System.currentTimeMillis() / 1000 - 1, false))
+            setBody(TaskClient("test", "task title", "task description", System.currentTimeMillis() / 1000 - 1, false))
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("The task deadline cannot be in the past"))
@@ -425,7 +428,7 @@ class ApplicationTest {
         val response = client.post("/tasks") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Task("test", "task title", "task description", System.currentTimeMillis() / 1000 + 100, false))
+            setBody(TaskClient("test", "task title", "task description", System.currentTimeMillis() / 1000 + 100, false))
         }
         assertEquals(HttpStatusCode.OK, response.status)
         // TODO: get task and confirm the title/description matches after get endpoint is done
@@ -447,17 +450,174 @@ class ApplicationTest {
         val createResponse = client.post("/tasks") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Task("test", "task title", "task description", System.currentTimeMillis() / 1000 + 100, false))
+            setBody(TaskClient("test", "task title", "task description", System.currentTimeMillis() / 1000 + 100, false))
         }
         assertEquals(HttpStatusCode.OK, createResponse.status)
 
-        val updateResponse = client.put("/tasks/${createResponse.body<TaskResponse>().taskId}") {
+        val testId = createResponse.body<TaskResponse>().taskId
+        val updateResponse = client.put("/tasks/${testId}") {
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
-            setBody(Task("test", "updated title", "updated description", System.currentTimeMillis() / 1000 + 100, true))
+            setBody(TaskClient("test", "updated title", "updated description", System.currentTimeMillis() / 1000 + 100, true))
         }
         assertEquals(HttpStatusCode.OK, updateResponse.status)
         // TODO: get task and confirm the title/description matches after get endpoint is done
         // TODO: delete task after delete endpoint is done
     }
+
+    @Test
+    fun testUserTaskRetrieve() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        val testUserName = "Malenia"
+        val testTitle = "save Miquella"
+        val testDescr = "I'm malenia, blade of miquella"
+        val testDeadline = 198707032359
+        val testFinish = false
+        val taskIds = mutableListOf<String>()
+
+        // Create two tasks for the user
+        repeat(2) {
+            val createResponse = client.post("/tasks") {
+                contentType(ContentType.Application.Json)
+                accept(ContentType.Application.Json)
+                setBody(TaskClient(testUserName, testTitle, testDescr, testDeadline, testFinish))
+            }
+            assertEquals(HttpStatusCode.OK, createResponse.status)
+            val taskResponse = createResponse.body<TaskResponse>()
+            assertNotNull(taskResponse.taskId)
+            taskIds.add(taskResponse.taskId!!)
+        }
+
+        // retrieve tasks
+        val retrieveResponse = client.get("/tasks?userName=$testUserName") {
+            accept(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.OK, retrieveResponse.status)
+        val tasks = retrieveResponse.body<List<Task>>()
+        assertTrue(tasks.size >= 2)
+
+        // Delete the test entries
+        taskIds.forEach { testTaskId ->
+            val deleteResponse = client.delete("/tasks/$testTaskId") {
+                accept(ContentType.Application.Json)
+            }
+            assertEquals(HttpStatusCode.OK, deleteResponse.status, "Failed to delete task with ID: $testTaskId")
+            val deleteTaskResponse = deleteResponse.body<TaskResponse>()
+            assertTrue(deleteTaskResponse.success, "Delete operation was not successful for task with ID: $testTaskId")
+        }
+    }
+
+    @Test
+    fun testUnsuccessfulTaskRetrieve() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        // create a task
+        val testUserName = "TeamCherry"
+        val testTitle = "release Silk Song"
+        val testDescr = "finish Silk Song by the end of the year"
+        val testDeadline = 2023112311159
+        val testFinish = false
+        val createResponse = client.post("/tasks") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(TaskClient(testUserName, testTitle, testDescr, testDeadline, testFinish))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+        assertTrue(createResponse.body<TaskResponse>().taskId != null)
+        val testTaskId = createResponse.body<TaskResponse>().taskId
+
+        // test not found access
+        val randomID = "6542ad8545269b76f2eb2000"
+        val notFoundResponse = client.get("/tasks/$randomID") {
+            accept(ContentType.Application.Json)
+        }
+        assertNull(notFoundResponse.bodyAsText().ifBlank { null })
+
+        // test missing id
+        val missingResponse = client.get("/tasks") {
+            accept(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.BadRequest, missingResponse.status)
+
+        // test incorrect id
+        val incorrectId = "zzzzzzzzzz"
+        val incorrectIdResponse = client.get("/tasks/$incorrectId") {
+            accept(ContentType.Application.Json)
+            contentType(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.BadRequest, incorrectIdResponse.status)
+        assertTrue(incorrectIdResponse.bodyAsText().contains("Invalid taskId format"))
+
+        // delete test entry
+        val deleteResponse = client.delete("/tasks/$testTaskId")
+        assertEquals(HttpStatusCode.OK, deleteResponse.status, "Failed to delete task")
+        assertTrue(deleteResponse.body<TaskResponse>().success)
+    }
+
+    @Test
+    fun testDeleteTask() = testApplication {
+        application {
+            module() // Assuming module() sets up your routing
+        }
+
+        val client = createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+
+        // create a task
+        val testUserName = "TwinLannister"
+        val testTitle = "Casterly Rock"
+        val testDescr = "????"
+        val testDeadline = 202301012359
+        val testFinish = false
+        val createResponse = client.post("/tasks") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(TaskClient(testUserName, testTitle, testDescr, testDeadline, testFinish))
+        }
+        assertEquals(HttpStatusCode.OK, createResponse.status)
+        assertTrue(createResponse.body<TaskResponse>().taskId != null)
+        val testTaskId = createResponse.body<TaskResponse>().taskId
+
+        // test delete with not found
+        val randomID = "6542ad8545269b76f2eb2000"
+        val notFoundResponse = client.delete("/tasks/$randomID") {}
+        assertEquals(HttpStatusCode.NotFound, notFoundResponse.status)
+        assertTrue(notFoundResponse.bodyAsText().contains("task not found"))
+
+        // test delete with incorrect id
+        val incorrectId = "afoihoah"
+        val incorrectIdResponse = client.delete("/tasks/$incorrectId") {
+            accept(ContentType.Application.Json)
+        }
+        assertEquals(HttpStatusCode.BadRequest, incorrectIdResponse.status)
+        assertTrue(incorrectIdResponse.bodyAsText().contains("Invalid taskId format"))
+
+        // delete the created task
+        val deleteResponse = client.delete("/tasks/$testTaskId")
+        assertEquals(HttpStatusCode.OK, deleteResponse.status)
+        assertTrue(deleteResponse.body<TaskResponse>().success)
+    }
+
+
+
 }
