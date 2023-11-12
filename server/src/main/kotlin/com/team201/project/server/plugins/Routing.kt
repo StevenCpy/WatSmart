@@ -1,8 +1,10 @@
 package com.team201.project.server.plugins
 
 import Note
+import NoteClient
 import NoteResponse
 import Task
+import TaskClient
 import TaskResponse
 import UserRegistration
 import UserLogin
@@ -79,8 +81,9 @@ fun Application.configureRouting() {
 
         // endpoint for note creation
         post("/notes") {
-            val noteBody = call.receive<Note>()
+            val noteBody = call.receive<NoteClient>()
             val newNote = Note(
+                id = ObjectId().toHexString(),
                 username = noteBody.username,
                 title = noteBody.title,
                 content = noteBody.content,
@@ -113,7 +116,7 @@ fun Application.configureRouting() {
                     )
                 )
             }
-            val noteBody = call.receive<Note>()
+            val noteBody = call.receive<NoteClient>()
             val collection = MongoSingleton.database.getCollection<Note>("notes")
             try {
                 collection.updateOne(
@@ -151,8 +154,7 @@ fun Application.configureRouting() {
             call.respond(HttpStatusCode.OK, notes)
         }
 
-        // endpoint for retrieve a specific note
-        // assume the user has authority
+        // endpoint for retrieve a specific note.
         get("/notes/{noteId}") {
             val noteId = call.parameters["noteId"]
             if (noteId == null) {
@@ -215,10 +217,11 @@ fun Application.configureRouting() {
                 )
             }
         }
-
+        // create new tasks
         post("/tasks") {
-            val taskBody = call.receive<Task>()
+            val taskBody = call.receive<TaskClient>()
             val newTask = Task(
+                id = ObjectId().toHexString(),
                 username = taskBody.username,
                 title = taskBody.title,
                 description = taskBody.description,
@@ -241,6 +244,7 @@ fun Application.configureRouting() {
             }
         }
 
+        // update task
         put("/tasks/{taskId}") {
             val taskId = call.parameters["taskId"]
             if (taskId == null) {
@@ -251,7 +255,7 @@ fun Application.configureRouting() {
                     )
                 )
             }
-            val taskBody = call.receive<Task>()
+            val taskBody = call.receive<TaskClient>()
             val collection = MongoSingleton.database.getCollection<Task>("tasks")
             try {
                 collection.updateOne(
@@ -272,6 +276,86 @@ fun Application.configureRouting() {
                         null,
                         false,
                         e.message
+                    )
+                )
+            }
+        }
+
+        // retrieve all tasks for user
+        get("/tasks"){
+            val userName = call.request.queryParameters["username"]
+            if (userName == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, TaskResponse(
+                        taskId = null, success = false,
+                        error = "missing user name"
+                    )
+                )
+                return@get
+            }
+            val collection = MongoSingleton.database.getCollection<Task>("tasks")
+            val tasks = collection.find(Filters.eq("username", userName.trim())).toList()
+            call.respond(HttpStatusCode.OK, tasks)
+        }
+
+        // retrieve single task by id
+        get("/tasks/{taskId}") {
+            val taskId = call.parameters["taskId"]
+            if (taskId == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, TaskResponse(
+                        taskId = null, success = false,
+                        error = "missing taskId"
+                    )
+                )
+                return@get
+            }
+            try {
+                val collection = MongoSingleton.database.getCollection<Task>("tasks")
+                val task = collection.find(Filters.eq("_id", ObjectId(taskId))).firstOrNull()
+                call.respond(HttpStatusCode.OK, task ?: return@get)
+            } catch (e: IllegalArgumentException) {
+                call.respond(
+                    HttpStatusCode.BadRequest, TaskResponse(
+                        taskId = null,
+                        success = false,
+                        error = "Invalid taskId format"
+                    )
+                )
+            }
+        }
+
+        // delete task by id
+        delete("/tasks/{taskId}") {
+            val taskId = call.parameters["taskId"]
+            if (taskId == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, TaskResponse(
+                        taskId = null, success = false,
+                        error = "missing taskId"
+                    )
+                )
+            }
+
+            val collection = MongoSingleton.database.getCollection<Task>("tasks")
+            try {
+                val objectId = ObjectId(taskId)
+                val queryFilter = Filters.and(
+                    Filters.eq("_id", objectId)
+                )
+
+                val result = collection.deleteOne(queryFilter)
+                if (result.deletedCount > 0) {
+                    call.respond(HttpStatusCode.OK, TaskResponse(taskId, true))
+                } else {
+                    call.respond(HttpStatusCode.NotFound, TaskResponse(taskId, false, "task not found"))
+                }
+            } catch (e: IllegalArgumentException) {
+                call.respond(
+                    HttpStatusCode.BadRequest, TaskResponse(
+                        taskId = null,
+                        success = false,
+                        error = "Invalid taskId format"
                     )
                 )
             }
