@@ -1,0 +1,84 @@
+package Notetaking
+
+import Note
+import NoteClient
+import NoteResponse
+import androidx.compose.material.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import client
+import io.ktor.client.call.*
+import io.ktor.client.request.*
+import io.ktor.http.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import userID
+
+// createNewNote creates a new Note object and returns it.  It also saves it to MongoDB
+fun createNewNote(title : String) : Pair<String, Note> {
+    val newNote = Note(id="", userID, title, content="")
+    var status = ""
+    // save note to csv
+    runBlocking {
+        launch {
+            try {
+                val response: NoteResponse = client.post("http://localhost:8080/notes") {
+                    contentType(ContentType.Application.Json)
+                    setBody(NoteClient(userID, newNote.title, newNote.content))
+                }.body()
+                newNote.id = response.noteId.toString()
+                status = "SUCCESS"
+
+            } catch (ex : Exception) {
+                status = "FAIL"
+            }
+        }
+    }
+    return Pair(status, newNote)
+}
+
+@Composable
+fun dialogAddNewNote(openDialog : MutableState<Boolean>, notesList : MutableList<Note>) {
+    var text by rememberSaveable { mutableStateOf("Enter title of new note") }
+    val openAddNewNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
+
+    val errorMessage = "Note could not be added.  Try again."
+    if (openAddNewNoteErrorDialog.value) {
+        errorDialog(openAddNewNoteErrorDialog, errorMessage)
+    }
+
+    AlertDialog(
+        onDismissRequest = {
+            // openDialog.value = false
+        },
+        title = { Text("Add new note") },
+        text = {
+            TextField(
+                value = text,
+                onValueChange = {
+                    text = it
+                }
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val (status, newNote) = createNewNote(text)
+                    if (status == "SUCCESS") {
+                        notesList.add(newNote)
+                    } else {
+                        openAddNewNoteErrorDialog.value = true
+                    }
+                    openDialog.value = false
+                }) {
+                Text("Create new note")
+            }
+        },
+        dismissButton = {
+            Button(
+                onClick = { openDialog.value = false }) {
+                Text("Cancel")
+            }
+        }
+    )
+}
