@@ -20,18 +20,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.WindowState
-import io.ktor.client.*
 import io.ktor.client.call.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import pages.*
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+
+var userID : String = ""
 
 @Composable
 fun displayTop(currentTime: String, currentUser: String) {
@@ -73,12 +71,6 @@ fun displayTop(currentTime: String, currentUser: String) {
 @Composable
 @Preview
 fun App() {
-    val client = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json()
-        }
-    }
-
     val pages = listOf(MainPage(), NewsPage(), CalendarPage(), NotesPage())
     var pageNum by remember { mutableStateOf(0) }
 
@@ -98,6 +90,7 @@ fun App() {
                 if (response.success) {
                     currentUser = username
                     isLoggedIn = true
+                    userID = username
                 } else {
                     userError = response.error
                 }

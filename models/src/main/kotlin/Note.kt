@@ -7,8 +7,8 @@ import org.bson.codecs.pojo.annotations.BsonRepresentation
 data class Note(
     @BsonId
     @BsonRepresentation(BsonType.OBJECT_ID)
-    val id: String,
+    var id: String,
     val username: String,
     val title: String,
-    val content: String,
+    var content: String,
 )
