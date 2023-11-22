@@ -1,3 +1,4 @@
+import Notetaking.createNewNote
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -6,12 +7,11 @@ import androidx.compose.material.Text
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.*
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -32,7 +32,7 @@ import java.time.format.DateTimeFormatter
 var userID : String = ""
 
 @Composable
-fun displayTop(currentTime: String, currentUser: String) {
+fun displayTop(currentTime: String, currentUser: String, onLogout: () -> Unit) {
     Row(modifier = Modifier.height(80.dp).background(color = Color(0xff333333))) {
         Image(
             painter = painterResource("note-taking icon.png"),
@@ -41,25 +41,19 @@ fun displayTop(currentTime: String, currentUser: String) {
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            "Welcome!",
+            "Welcome ${currentUser}!",
             fontSize = 40.sp,
             color = Color.White,
             modifier = Modifier.align(alignment = Alignment.CenterVertically)
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            val imageModifier = Modifier.size(60.dp).clip(CircleShape)
-
-            Image(
-                painter = painterResource("FB_pfp_icon.jpg"),
-                contentDescription = "pfp",
-                modifier = imageModifier.align(alignment = Alignment.CenterVertically)
-            )
-
+            Button(onClick = onLogout) {
+                Text("Logout")
+            }
             Column(
                 modifier = Modifier.padding(horizontal = 10.dp).fillMaxHeight()
                     .align(alignment = Alignment.CenterVertically)
             ) {
-                Spacer(modifier = Modifier.height(10.dp))
                 Text("Logged in as:", fontWeight = FontWeight.Bold, color = Color.White)
                 Text(currentUser, color = Color.White)
                 Text(currentTime, fontSize = 11.sp, color = Color.White)
@@ -115,6 +109,11 @@ fun App() {
         }
     }
 
+    fun onLogout() {
+        isLoggedIn = false
+        currentUser = ""
+    }
+
     if (!isLoggedIn) {
         loginRegistration(::onLogin, ::onRegister, userSuccess, userError)
         return
@@ -126,7 +125,7 @@ fun App() {
                 // Display current time
                 val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                 val currentTime = LocalDateTime.now().format(formatter)
-                displayTop(currentTime, currentUser)
+                displayTop(currentTime, currentUser) { onLogout() }
 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(pages[pageNum].pageName + " | ", color = Color.White)
