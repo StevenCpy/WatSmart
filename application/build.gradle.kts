@@ -2,6 +2,10 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 val ktor_version: String by project
 
+kotlin {
+    jvmToolchain(17)
+}
+
 plugins {
     kotlin("jvm")
     id("org.jetbrains.compose")
