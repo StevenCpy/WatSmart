@@ -36,9 +36,9 @@ fun CalendarItem(today: LocalDate, day: String) {
         "$day (${curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))})"
     }
     if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) {
-        Text(expandedDay, color = Color.Cyan, modifier = Modifier.paddingFromBaseline(top = 55.dp))
+        Text(expandedDay, color = Color.Cyan, modifier = Modifier.padding(top = 25.dp, bottom = 25.dp))
     } else {
-        Text(expandedDay, color = Color.White, modifier = Modifier.paddingFromBaseline(top = 55.dp))
+        Text(expandedDay, color = Color.White, modifier = Modifier.padding(top = 25.dp, bottom = 25.dp))
     }
 }
 
