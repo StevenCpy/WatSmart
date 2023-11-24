@@ -217,7 +217,8 @@ fun Application.configureRouting() {
                 )
             }
         }
-        // create new tasks
+
+        // create new task
         post("/tasks") {
             val taskBody = call.receive<TaskClient>()
             val newTask = Task(

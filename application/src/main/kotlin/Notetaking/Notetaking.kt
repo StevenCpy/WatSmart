@@ -3,6 +3,8 @@ package Notetaking
 import Note
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Button
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -38,12 +40,12 @@ fun noteTaking() {
         launch {
             try {
                 notesList = client.get("http://localhost:8080/notes") {
-                    url{
+                    url {
                         parameters.append("username", userID)
                     }
                     contentType(ContentType.Application.Json)
                 }.body()
-            } catch (ex : Exception) {
+            } catch (ex: Exception) {
                 openGetListNotesErrorDialog.value = true
                 notesList = mutableListOf<Note>()
             }
@@ -54,7 +56,7 @@ fun noteTaking() {
         dialogAddNewNote(openDialog, notesList)
     }
 
-    Column {
+    Column(modifier = Modifier.fillMaxSize() then Modifier.verticalScroll(rememberScrollState())) {
         Row(modifier = Modifier.height(50.dp).fillMaxWidth().background(color = Color.LightGray)) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxHeight().width(200.dp)) {
                 Text("Notes", fontSize = 20.sp, fontWeight = FontWeight.Bold)

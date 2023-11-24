@@ -13,25 +13,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.ktor.client.*
+import client
 import io.ktor.client.call.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
-import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
 
 fun fetchNews(): List<NewsArticle>? {
-    val client = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json(Json {
-                ignoreUnknownKeys = true
-                coerceInputValues = true
-            })
-        }
-    }
     var newsResponse: List<NewsArticle>? = null
     runBlocking {
         launch {
@@ -45,7 +33,9 @@ fun fetchNews(): List<NewsArticle>? {
 @Composable
 fun NewsItem(article: NewsArticle) {
     val handler = LocalUriHandler.current
-    Box(modifier = Modifier.fillMaxWidth().border(BorderStroke(5.dp, Color(0xff333333))).background(color = Color.Gray)) {
+    Box(
+        modifier = Modifier.fillMaxWidth().border(BorderStroke(5.dp, Color(0xff333333))).background(color = Color.Gray)
+    ) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {

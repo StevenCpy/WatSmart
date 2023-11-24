@@ -39,7 +39,7 @@ fun createNewNote(title : String) : Pair<String, Note> {
 
 @Composable
 fun dialogAddNewNote(openDialog : MutableState<Boolean>, notesList : MutableList<Note>) {
-    var text by rememberSaveable { mutableStateOf("Enter title of new note") }
+    var text by rememberSaveable { mutableStateOf("") }
     val openAddNewNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
 
     val errorMessage = "Note could not be added.  Try again."
@@ -55,6 +55,7 @@ fun dialogAddNewNote(openDialog : MutableState<Boolean>, notesList : MutableList
         text = {
             TextField(
                 value = text,
+                placeholder = { Text("Enter title of new note") },
                 onValueChange = {
                     text = it
                 }
@@ -62,6 +63,7 @@ fun dialogAddNewNote(openDialog : MutableState<Boolean>, notesList : MutableList
         },
         confirmButton = {
             Button(
+                enabled = text.trim().isNotEmpty(),
                 onClick = {
                     val (status, newNote) = createNewNote(text)
                     if (status == "SUCCESS") {
