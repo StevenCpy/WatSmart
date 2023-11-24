@@ -3,6 +3,7 @@ package Notetaking
 import Note
 import NoteClient
 import NoteResponse
+import UserState
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -12,11 +13,10 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import userID
 
 // createNewNote creates a new Note object and returns it.  It also saves it to MongoDB
-fun createNewNote(title : String) : Pair<String, Note> {
-    val newNote = Note(id="", userID, title, content="")
+fun createNewNote(userState: UserState, title: String) : Pair<String, Note> {
+    val newNote = Note(id="", userState.currentUser, title, content="")
     var status = ""
     // save note to csv
     runBlocking {
@@ -24,7 +24,7 @@ fun createNewNote(title : String) : Pair<String, Note> {
             try {
                 val response: NoteResponse = client.post("http://localhost:8080/notes") {
                     contentType(ContentType.Application.Json)
-                    setBody(NoteClient(userID, newNote.title, newNote.content))
+                    setBody(NoteClient(userState.currentUser, newNote.title, newNote.content))
                 }.body()
                 newNote.id = response.noteId.toString()
                 status = "SUCCESS"
@@ -37,8 +37,10 @@ fun createNewNote(title : String) : Pair<String, Note> {
     return Pair(status, newNote)
 }
 
+// dialog opens if openDialog is true
+// creates a new Note object using createNewNote, then adds it to the list of notes
 @Composable
-fun dialogAddNewNote(openDialog : MutableState<Boolean>, notesList : MutableList<Note>) {
+fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
     var text by rememberSaveable { mutableStateOf("") }
     val openAddNewNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
 
@@ -65,7 +67,7 @@ fun dialogAddNewNote(openDialog : MutableState<Boolean>, notesList : MutableList
             Button(
                 enabled = text.trim().isNotEmpty(),
                 onClick = {
-                    val (status, newNote) = createNewNote(text)
+                    val (status, newNote) = createNewNote(userState, text)
                     if (status == "SUCCESS") {
                         notesList.add(newNote)
                     } else {

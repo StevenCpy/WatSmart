@@ -1,6 +1,7 @@
 package Notetaking
 
 import Note
+import UserState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
 import androidx.compose.material.Text
@@ -13,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun displayNotes(notesList : MutableList<Note>) {
+fun displayNotes(userState: UserState, notesList: MutableList<Note>) {
     Column {
         notesList.forEach {
             Row(modifier = Modifier.height(60.dp)) {
@@ -29,7 +30,7 @@ fun displayNotes(notesList : MutableList<Note>) {
                 }
 
                 if (openSaveDialog.value) {
-                    saveNoteDialog(it, openSaveDialog, notesList)
+                    saveNoteDialog(userState, it, openSaveDialog, notesList)
                 }
             }
         }
