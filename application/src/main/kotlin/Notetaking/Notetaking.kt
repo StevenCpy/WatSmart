@@ -23,10 +23,10 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import userID
+import UserState
 
 @Composable
-fun noteTaking() {
+fun noteTaking(userState: UserState) {
     val openDialog = remember { mutableStateOf(false) }
     var notesList = mutableListOf<Note>()
     val openGetListNotesErrorDialog = rememberSaveable { mutableStateOf(false) }
@@ -41,7 +41,7 @@ fun noteTaking() {
             try {
                 notesList = client.get("http://localhost:8080/notes") {
                     url {
-                        parameters.append("username", userID)
+                        parameters.append("username", userState.currentUser)
                     }
                     contentType(ContentType.Application.Json)
                 }.body()
@@ -53,7 +53,7 @@ fun noteTaking() {
     }
 
     if (openDialog.value) {
-        dialogAddNewNote(openDialog, notesList)
+        dialogAddNewNote(userState, openDialog, notesList)
     }
 
     Column(modifier = Modifier.fillMaxSize() then Modifier.verticalScroll(rememberScrollState())) {
@@ -68,7 +68,7 @@ fun noteTaking() {
             }
         }
         Row(modifier = Modifier.fillMaxSize()) {
-            displayNotes(notesList)
+            displayNotes(userState, notesList)
         }
     }
 }

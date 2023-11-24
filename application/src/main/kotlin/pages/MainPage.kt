@@ -1,6 +1,7 @@
 package pages
 
 import NewsArticle
+import UserState
 import WEATHER_TOKEN
 import Weather
 import androidx.compose.foundation.BorderStroke
@@ -101,7 +102,7 @@ class MainPage : Page() {
     private val newsList = fetchNews()
 
     @Composable
-    override fun display() {
+    override fun display(userState: UserState) {
         Column {
             Row {
                 Text("Welcome to $pageName page!", fontSize = 40.sp, color = Color.White)

@@ -2,6 +2,7 @@ package pages
 
 import TaskClient
 import TaskResponse
+import UserState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.ClickableText
@@ -20,12 +21,10 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import userID
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
-
 @Composable
 fun CalendarItem(today: LocalDate, day: String) {
     val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -43,7 +42,7 @@ fun CalendarItem(today: LocalDate, day: String) {
 }
 
 @Composable
-fun dialogAddNewTask(openDialog: MutableState<Boolean>, today: LocalDate) {
+fun dialogAddNewTask(userState : UserState, openDialog: MutableState<Boolean>, today: LocalDate) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedDate by remember { mutableStateOf(today) }
@@ -105,7 +104,7 @@ fun dialogAddNewTask(openDialog: MutableState<Boolean>, today: LocalDate) {
                                 contentType(ContentType.Application.Json)
                                 setBody(
                                     TaskClient(
-                                        userID, title, description, unixTime, false
+                                        userState.currentUser, title, description, unixTime, false
                                     )
                                 )
                             }.body()
@@ -131,11 +130,11 @@ class CalendarPage : Page() {
     private val today: LocalDate = LocalDate.now()
 
     @Composable
-    override fun display() {
+    override fun display(userState: UserState) {
         val openDialog = remember { mutableStateOf(false) }
 
         if (openDialog.value) {
-            dialogAddNewTask(openDialog, today)
+            dialogAddNewTask(userState, openDialog, today)
         }
 
         Row(verticalAlignment = Alignment.Top) {

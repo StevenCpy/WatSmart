@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
 @Composable
-fun errorDialog(openErrorDialog : MutableState<Boolean>, errorMessage : String) {
+fun errorDialog(openErrorDialog: MutableState<Boolean>, errorMessage: String) {
     Dialog(
         onDismissRequest = {
             // openErrorDialog.value = false

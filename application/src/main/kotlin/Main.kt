@@ -1,4 +1,3 @@
-import Notetaking.createNewNote
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,16 +22,25 @@ import androidx.compose.ui.window.WindowState
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.http.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import pages.*
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-var userID : String = ""
-
 @Composable
-fun displayTop(currentTime: String, currentUser: String, onLogout: () -> Unit) {
+fun displayTop(currentUser: String, onLogout: () -> Unit) {
+    // Display current time
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    var currentTime by remember { mutableStateOf(LocalDateTime.now().format(formatter)) }
+    LaunchedEffect(Unit) {
+        while(true) {
+            currentTime = LocalDateTime.now().format(formatter)
+            delay(1000)
+        }
+    }
+
     Row(modifier = Modifier.height(80.dp).background(color = Color(0xff333333))) {
         Image(
             painter = painterResource("note-taking icon.png"),
@@ -69,8 +77,7 @@ fun App() {
     var pageNum by remember { mutableStateOf(0) }
 
     // Login + Registration
-    var isLoggedIn by remember { mutableStateOf(false) }
-    var currentUser by remember { mutableStateOf("") }
+    var userState by remember { mutableStateOf(UserState()) }
     var userSuccess: String? by remember { mutableStateOf(null) }
     var userError: String? by remember { mutableStateOf(null) }
 
@@ -82,10 +89,7 @@ fun App() {
                     setBody(UserLogin(username, password))
                 }.body()
                 if (response.success) {
-                    currentUser = username
-                    isLoggedIn = true
-                    // TODO: fix this
-                    userID = username
+                    userState = userState.copy(currentUser = username, isLoggedIn = true)
                 } else {
                     userError = response.error
                 }
@@ -111,11 +115,10 @@ fun App() {
     }
 
     fun onLogout() {
-        isLoggedIn = false
-        currentUser = ""
+        userState = userState.copy(currentUser = "", isLoggedIn = false)
     }
 
-    if (!isLoggedIn) {
+    if (!userState.isLoggedIn) {
         loginRegistration(::onLogin, ::onRegister, userSuccess, userError)
         return
     }
@@ -123,10 +126,7 @@ fun App() {
     MaterialTheme {
         Box(modifier = Modifier.fillMaxHeight().background(color = Color(0xff121212))) {
             Column(modifier = Modifier.padding(20.dp)) {
-                // Display current time
-                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-                val currentTime = LocalDateTime.now().format(formatter)
-                displayTop(currentTime, currentUser) { onLogout() }
+                displayTop(userState.currentUser) { onLogout() }
 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(pages[pageNum].pageName + " | ", color = Color.White)
@@ -155,7 +155,7 @@ fun App() {
                     )
                 }
                 Row {
-                    pages[pageNum].display()
+                    pages[pageNum].display(userState)
                 }
             }
         }

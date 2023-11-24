@@ -3,6 +3,7 @@ package pages
 import NEWS_TOKEN
 import NewsArticle
 import NewsResponse
+import UserState
 import androidx.compose.foundation.*
 import androidx.compose.material.Text
 import androidx.compose.foundation.layout.*
@@ -62,7 +63,7 @@ class NewsPage : Page() {
     private val newsList = fetchNews()
 
     @Composable
-    override fun display() {
+    override fun display(userState: UserState) {
         Column(
             modifier = Modifier.fillMaxSize() then Modifier.verticalScroll(rememberScrollState())
         ) {

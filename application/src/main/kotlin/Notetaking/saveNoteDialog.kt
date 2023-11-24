@@ -24,10 +24,10 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import userID
+import UserState
 
 @Composable
-fun saveNoteDialog(note : Note, openSaveDialog : MutableState<Boolean>, notesList : MutableList<Note>) {
+fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
     val title = note.title
     var text by rememberSaveable{ mutableStateOf(note.content) }
     var saveEnabled by rememberSaveable{ mutableStateOf(false) }
@@ -96,7 +96,7 @@ fun saveNoteDialog(note : Note, openSaveDialog : MutableState<Boolean>, notesLis
                                 try {
                                     val response: NoteResponse = client.put("http://localhost:8080/notes/${note.id}") {
                                         contentType(ContentType.Application.Json)
-                                        setBody(NoteClient(userID, note.title, note.content))
+                                        setBody(NoteClient(userState.currentUser, note.title, note.content))
                                     }.body()
                                     saveEnabled = false
                                     openSaveDialog.value = false

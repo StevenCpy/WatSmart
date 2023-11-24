@@ -22,10 +22,12 @@ import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
+// dialog opens if openDeleteConfirmDialog is true
+
 @Composable
-fun deleteConfirmDialog(note : Note, openDeleteConfirmDialog : MutableState<Boolean>,
-                        openSaveDialog : MutableState<Boolean>, notesList : MutableList<Note>) {
-    var text by remember { mutableStateOf ("Type DELETE and press Confirm") }
+fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolean>,
+                        openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
+    var text by remember { mutableStateOf ("") }
     var confirmEnabled by remember { mutableStateOf (false) }
     val openDeleteNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
 
@@ -48,11 +50,9 @@ fun deleteConfirmDialog(note : Note, openDeleteConfirmDialog : MutableState<Bool
                 Text("Are you sure you want to delete the note titled '${note.title}'?", fontWeight = FontWeight.Bold)
             }
             Row {
-                Text("Type DELETE then press Confirm", fontWeight = FontWeight.Bold)
-            }
-            Row {
                 TextField(
                     value = text,
+                    placeholder = { Text("Type DELETE and press Confirm") },
                     onValueChange = {
                         text = it
                     }
