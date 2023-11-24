@@ -84,6 +84,7 @@ fun App() {
                 if (response.success) {
                     currentUser = username
                     isLoggedIn = true
+                    // TODO: fix this
                     userID = username
                 } else {
                     userError = response.error

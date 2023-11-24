@@ -1,7 +1,6 @@
 package pages
 
 import NewsArticle
-import NewsResponse
 import WEATHER_TOKEN
 import Weather
 import androidx.compose.foundation.BorderStroke
@@ -20,26 +19,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.ktor.client.*
 import io.ktor.client.call.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
-import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
+import client
 
-fun fetchWeather() : Weather? {
-    val client = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json(Json {
-                ignoreUnknownKeys = true
-                coerceInputValues = true
-            })
-        }
-    }
-
+fun fetchWeather(): Weather? {
     var weatherResponse: Weather? = null
     runBlocking {
         launch {
@@ -76,7 +62,10 @@ fun WeatherSection(weather: Weather) {
 @Composable
 fun MainPageNewsComponent(article: NewsArticle) {
     val handler = LocalUriHandler.current
-    Box(modifier = Modifier.fillMaxWidth().fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333))).background(color = Color.Gray)) {
+    Box(
+        modifier = Modifier.fillMaxWidth().fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333)))
+            .background(color = Color.Gray)
+    ) {
         Text(
             "News",
             modifier = Modifier.fillMaxWidth().padding(5.dp),
@@ -115,7 +104,7 @@ class MainPage : Page() {
     override fun display() {
         Column {
             Row {
-                Text("Welcome to $pageName page!", fontSize = 40.sp, color=Color.White)
+                Text("Welcome to $pageName page!", fontSize = 40.sp, color = Color.White)
             }
             Spacer(modifier = Modifier.size(10.dp))
             Row(modifier = Modifier.height(200.dp)) {
@@ -124,8 +113,16 @@ class MainPage : Page() {
                 }
             }
             Row(modifier = Modifier.height(200.dp)) {
-                Box(modifier = Modifier.fillMaxWidth(0.5F).fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333))).background(color = Color.Gray)) {
-                    Text("Calendar", modifier = Modifier.fillMaxWidth().padding(5.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                Box(
+                    modifier = Modifier.fillMaxWidth(0.5F).fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333)))
+                        .background(color = Color.Gray)
+                ) {
+                    Text(
+                        "Calendar",
+                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 if (newsList != null) {
                     MainPageNewsComponent(newsList[0])
