@@ -1,5 +1,6 @@
 package pages
 
+import Task
 import TaskClient
 import TaskResponse
 import UserState
@@ -25,24 +26,88 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
-@Composable
-fun CalendarItem(today: LocalDate, day: String) {
-    val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
-    val expandedDay = if (day == "Monday") {
-        "$day ($curStartOfWeek)"
-    } else {
-        "$day (${curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))})"
-    }
-    if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) {
-        Text(expandedDay, color = Color.Cyan, modifier = Modifier.padding(top = 25.dp, bottom = 25.dp))
-    } else {
-        Text(expandedDay, color = Color.White, modifier = Modifier.padding(top = 25.dp, bottom = 25.dp))
+fun createTask(task: TaskClient, openStatusDialog: MutableState<Boolean>, statusMessage: MutableState<String>) {
+    runBlocking {
+        launch {
+            try {
+                val response: TaskResponse = client.post("http://localhost:8080/tasks") {
+                    contentType(ContentType.Application.Json)
+                    setBody(
+                        TaskClient(
+                            task.username, task.title, task.description, task.deadline, task.isFinished
+                        )
+                    )
+                }.body()
+                if (response.success) {
+                    statusMessage.value = "Successfully created the task ${task.title}"
+                } else {
+                    statusMessage.value = response.error.toString()
+                }
+                openStatusDialog.value = true
+            } catch (e: Exception) {
+                statusMessage.value = e.message.toString()
+                openStatusDialog.value = true
+            }
+        }
     }
 }
 
 @Composable
-fun dialogAddNewTask(userState : UserState, openDialog: MutableState<Boolean>, today: LocalDate) {
+fun CalendarItem(today: LocalDate, day: String, tasksList: MutableList<Task>) {
+    val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val curDate = curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))
+
+    Text(
+        "$day ($curDate)",
+        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) Color.Cyan else Color.White,
+        modifier = Modifier.padding(top = 25.dp, bottom = 25.dp)
+    )
+    Column {
+        for (task in tasksList) {
+            if (task.deadline in curDate.atTime(0, 0).toEpochSecond(ZoneOffset.of("-05:00"))..curDate.atTime(23, 59)
+                    .toEpochSecond(ZoneOffset.of("-05:00"))
+            ) {
+                TaskItem(task.title)
+            }
+        }
+    }
+}
+
+@Composable
+fun TaskItem(title: String) {
+    Text(title, color = Color.White)
+}
+
+@Composable
+fun StatusDialog(openStatusDialog: MutableState<Boolean>, statusMessage: MutableState<String>) {
+    AlertDialog(
+        onDismissRequest = {
+            openStatusDialog.value = false
+        },
+        title = { Text("Status") },
+        text = {
+            Column {
+                Text(statusMessage.value)
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    openStatusDialog.value = false
+                }) {
+                Text("OK")
+            }
+        }
+    )
+}
+
+@Composable
+fun AddNewTaskDialog(
+    openCreateDialog: MutableState<Boolean>,
+    today: LocalDate,
+    onCreateTask: (String, String, Long) -> Unit
+) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedDate by remember { mutableStateOf(today) }
@@ -56,7 +121,7 @@ fun dialogAddNewTask(userState : UserState, openDialog: MutableState<Boolean>, t
     }
     AlertDialog(
         onDismissRequest = {
-            openDialog.value = false
+            openCreateDialog.value = false
         },
         title = { Text("Create new task") },
         text = {
@@ -75,7 +140,9 @@ fun dialogAddNewTask(userState : UserState, openDialog: MutableState<Boolean>, t
                         description = it
                     }
                 )
-                ClickableText(AnnotatedString("Select a deadline for the task (end of day)"), onClick = { expandedDropdown = true })
+                ClickableText(
+                    AnnotatedString("Select a deadline for the task (end of day)"),
+                    onClick = { expandedDropdown = true })
                 Text(selectedDate.toString())
                 DropdownMenu(
                     expanded = expandedDropdown,
@@ -98,26 +165,15 @@ fun dialogAddNewTask(userState : UserState, openDialog: MutableState<Boolean>, t
             Button(
                 enabled = title.trim().isNotEmpty() && description.trim().isNotEmpty(),
                 onClick = {
-                    runBlocking {
-                        launch {
-                            val response: TaskResponse = client.post("http://localhost:8080/tasks") {
-                                contentType(ContentType.Application.Json)
-                                setBody(
-                                    TaskClient(
-                                        userState.currentUser, title, description, unixTime, false
-                                    )
-                                )
-                            }.body()
-                        }
-                    }
-                    openDialog.value = false
+                    onCreateTask(title, description, unixTime)
+                    openCreateDialog.value = false
                 }) {
                 Text("Create")
             }
         },
         dismissButton = {
             Button(
-                onClick = { openDialog.value = false }) {
+                onClick = { openCreateDialog.value = false }) {
                 Text("Cancel")
             }
         }
@@ -131,10 +187,40 @@ class CalendarPage : Page() {
 
     @Composable
     override fun display(userState: UserState) {
-        val openDialog = remember { mutableStateOf(false) }
+        val openCreateDialog = remember { mutableStateOf(false) }
+        val openStatusDialog = remember { mutableStateOf(false) }
+        val statusMessage = remember { mutableStateOf("") }
+        var tasksList = remember { mutableListOf<Task>() }
 
-        if (openDialog.value) {
-            dialogAddNewTask(userState, openDialog, today)
+        runBlocking {
+            launch {
+                try {
+                    tasksList = client.get("http://localhost:8080/tasks") {
+                        url {
+                            parameters.append("username", userState.currentUser)
+                        }
+                        contentType(ContentType.Application.Json)
+                    }.body()
+                } catch (e: Exception) {
+                    tasksList.clear()
+                }
+            }
+        }
+
+        fun onCreateTask(title: String, description: String, unixTime: Long) {
+            createTask(
+                TaskClient(
+                    userState.currentUser, title, description, unixTime, false
+                ), openStatusDialog, statusMessage
+            )
+        }
+
+        if (openCreateDialog.value) {
+            AddNewTaskDialog(openCreateDialog, today, ::onCreateTask)
+        }
+
+        if (openStatusDialog.value) {
+            StatusDialog(openStatusDialog, statusMessage)
         }
 
         Row(verticalAlignment = Alignment.Top) {
@@ -142,10 +228,10 @@ class CalendarPage : Page() {
                 modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()),
             ) {
                 for (day in daysOfWeek) {
-                    CalendarItem(today, day)
+                    CalendarItem(today, day, tasksList)
                 }
             }
-            Button(onClick = { openDialog.value = true }) {
+            Button(onClick = { openCreateDialog.value = true }) {
                 Text("+ Create task")
             }
         }

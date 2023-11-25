@@ -47,7 +47,7 @@ fun noteTaking(userState: UserState) {
                 }.body()
             } catch (ex: Exception) {
                 openGetListNotesErrorDialog.value = true
-                notesList = mutableListOf<Note>()
+                notesList = mutableListOf()
             }
         }
     }
