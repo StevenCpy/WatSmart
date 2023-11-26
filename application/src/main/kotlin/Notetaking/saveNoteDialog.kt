@@ -100,6 +100,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                                     }.body()
                                     saveEnabled = false
                                     openSaveDialog.value = false
+
                                 } catch (ex : Exception) {
                                     openSaveNoteErrorDialog.value = true
                                 }
