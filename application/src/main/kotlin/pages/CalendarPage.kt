@@ -6,14 +6,12 @@ import TaskResponse
 import UserState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import client
 import daysOfWeek
@@ -22,9 +20,7 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneOffset
+import java.time.*
 import java.time.temporal.TemporalAdjusters
 
 fun createTask(task: TaskClient, openStatusDialog: MutableState<Boolean>, statusMessage: MutableState<String>) {
@@ -53,14 +49,54 @@ fun createTask(task: TaskClient, openStatusDialog: MutableState<Boolean>, status
     }
 }
 
+fun updateTask(
+    taskId: String,
+    task: TaskClient,
+    openStatusDialog: MutableState<Boolean>,
+    statusMessage: MutableState<String>
+) {
+    runBlocking {
+        launch {
+            try {
+                val response: TaskResponse = client.put("http://localhost:8080/tasks/${taskId}") {
+                    contentType(ContentType.Application.Json)
+                    setBody(
+                        TaskClient(
+                            task.username, task.title, task.description, task.deadline, task.isFinished
+                        )
+                    )
+                }.body()
+                if (response.success) {
+                    statusMessage.value = "Successfully updated the task ${task.title}"
+                } else {
+                    statusMessage.value = response.error.toString()
+                }
+                openStatusDialog.value = true
+            } catch (e: Exception) {
+                statusMessage.value = e.message.toString()
+                openStatusDialog.value = true
+            }
+        }
+    }
+}
+
 @Composable
-fun CalendarItem(userState: UserState, today: LocalDate, day: String, tasksList: MutableList<Task>) {
+fun CalendarItem(
+    userState: UserState,
+    today: LocalDate,
+    day: String,
+    tasksList: MutableList<Task>,
+    openCreateUpdateDialog: MutableState<Boolean>,
+    selectedTask: MutableState<Task?>
+) {
     val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val curDate = curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))
 
     Text(
         "$day ($curDate)",
-        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) Color(userState.textColorBold) else Color(userState.textColor),
+        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) Color(userState.textColorBold) else Color(
+            userState.textColor
+        ),
         modifier = Modifier.padding(top = 25.dp, bottom = 25.dp)
     )
     Column {
@@ -68,15 +104,43 @@ fun CalendarItem(userState: UserState, today: LocalDate, day: String, tasksList:
             if (task.deadline in curDate.atTime(0, 0).toEpochSecond(ZoneOffset.of("-05:00"))..curDate.atTime(23, 59)
                     .toEpochSecond(ZoneOffset.of("-05:00"))
             ) {
-                TaskItem(userState, task.title)
+                TaskItem(task, openCreateUpdateDialog, selectedTask)
             }
         }
     }
 }
 
 @Composable
-fun TaskItem(userState: UserState, title: String) {
-    Text(title, color = Color(userState.textColor))
+fun TaskItem(task: Task, openCreateUpdateDialog: MutableState<Boolean>, selectedTask: MutableState<Task?>) {
+    OutlinedButton(onClick = {
+        openCreateUpdateDialog.value = true
+        selectedTask.value = task
+    }) {
+        Text(task.title)
+    }
+}
+
+@Composable
+fun DateDropdown(
+    monthOfDates: MutableList<LocalDate>,
+    expandedDropdown: MutableState<Boolean>,
+    selectedDate: MutableState<LocalDate>
+) {
+    DropdownMenu(
+        expanded = expandedDropdown.value,
+        onDismissRequest = { expandedDropdown.value = false },
+    ) {
+        for (date in monthOfDates) {
+            DropdownMenuItem(
+                onClick = {
+                    selectedDate.value = date
+                    expandedDropdown.value = false
+                }
+            ) {
+                Text(date.toString())
+            }
+        }
+    }
 }
 
 @Composable
@@ -103,17 +167,27 @@ fun StatusDialog(openStatusDialog: MutableState<Boolean>, statusMessage: Mutable
 }
 
 @Composable
-fun AddNewTaskDialog(
-    openCreateDialog: MutableState<Boolean>,
+fun CreateUpdateTaskDialog(
+    openCreateUpdateDialog: MutableState<Boolean>,
     today: LocalDate,
-    onCreateTask: (String, String, Long) -> Unit
+    onCreateTask: (String, String, Long) -> Unit,
+    onUpdateTask: (String, String, String, Long) -> Unit,
+    selectedTask: MutableState<Task?>
 ) {
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var selectedDate by remember { mutableStateOf(today) }
-    var expandedDropdown by remember { mutableStateOf(false) }
+    // TODO: this dialog isn't affected by dark mode, fix in another commit
+    val updateMode = selectedTask.value != null
 
-    val unixTime = selectedDate.atTime(23, 59).toEpochSecond(ZoneOffset.of("-05:00"))
+    var title by remember { mutableStateOf(selectedTask.value?.title.orEmpty()) }
+    var description by remember { mutableStateOf(selectedTask.value?.description.orEmpty()) }
+    val selectedDate = remember {
+        mutableStateOf(
+            if (updateMode) Instant.ofEpochSecond(selectedTask.value?.deadline!!).atZone(ZoneOffset.of("-05:00"))
+                .toLocalDate() else today
+        )
+    }
+    val expandedDropdown = remember { mutableStateOf(false) }
+
+    val unixTime = selectedDate.value.atTime(23, 59).toEpochSecond(ZoneOffset.of("-05:00"))
 
     val monthOfDates = mutableListOf(today)
     for (date in 1..30) {
@@ -121,59 +195,61 @@ fun AddNewTaskDialog(
     }
     AlertDialog(
         onDismissRequest = {
-            openCreateDialog.value = false
+            openCreateUpdateDialog.value = false
+            selectedTask.value = null
         },
-        title = { Text("Create new task") },
+        title = { Text(if (updateMode) "Update task" else "Create task") },
         text = {
             Column {
                 TextField(
+                    label = {
+                        Text("Task title")
+                    },
                     value = title,
-                    placeholder = { Text("Enter title of new task") },
+                    placeholder = { Text("Enter title of task") },
                     onValueChange = {
                         title = it
                     }
                 )
                 TextField(
+                    label = {
+                        Text("Task description")
+                    },
                     value = description,
-                    placeholder = { Text("Enter description of new task") },
+                    placeholder = { Text("Enter description of task") },
                     onValueChange = {
                         description = it
                     }
                 )
-                ClickableText(
-                    AnnotatedString("Select a deadline for the task (end of day)"),
-                    onClick = { expandedDropdown = true })
-                Text(selectedDate.toString())
-                DropdownMenu(
-                    expanded = expandedDropdown,
-                    onDismissRequest = { expandedDropdown = false },
-                ) {
-                    for (date in monthOfDates) {
-                        DropdownMenuItem(
-                            onClick = {
-                                selectedDate = date
-                                expandedDropdown = false
-                            }
-                        ) {
-                            Text(date.toString())
-                        }
-                    }
+                OutlinedButton(
+                    onClick = { expandedDropdown.value = true }) {
+                    // TODO: a clearer message for both create/update task
+                    Text("Select a deadline for the task (end of day)")
                 }
+                Text(selectedDate.value.toString())
+                DateDropdown(monthOfDates, expandedDropdown, selectedDate)
             }
         },
         confirmButton = {
             Button(
                 enabled = title.trim().isNotEmpty() && description.trim().isNotEmpty(),
                 onClick = {
-                    onCreateTask(title, description, unixTime)
-                    openCreateDialog.value = false
+                    if (updateMode) {
+                        onUpdateTask(selectedTask.value!!.id, title, description, unixTime)
+                    } else {
+                        onCreateTask(title, description, unixTime)
+                    }
+                    openCreateUpdateDialog.value = false
                 }) {
-                Text("Create")
+                Text(if (updateMode) "Update" else "Create")
             }
         },
         dismissButton = {
             Button(
-                onClick = { openCreateDialog.value = false }) {
+                onClick = {
+                    openCreateUpdateDialog.value = false
+                    selectedTask.value = null
+                }) {
                 Text("Cancel")
             }
         }
@@ -187,10 +263,11 @@ class CalendarPage : Page() {
 
     @Composable
     override fun display(userState: UserState) {
-        val openCreateDialog = remember { mutableStateOf(false) }
+        val openCreateUpdateDialog = remember { mutableStateOf(false) }
         val openStatusDialog = remember { mutableStateOf(false) }
         val statusMessage = remember { mutableStateOf("") }
         var tasksList = remember { mutableListOf<Task>() }
+        val selectedTask = remember { mutableStateOf<Task?>(null) }
 
         runBlocking {
             launch {
@@ -215,8 +292,16 @@ class CalendarPage : Page() {
             )
         }
 
-        if (openCreateDialog.value) {
-            AddNewTaskDialog(openCreateDialog, today, ::onCreateTask)
+        fun onUpdateTask(taskId: String, title: String, description: String, unixTime: Long) {
+            updateTask(
+                taskId, TaskClient(
+                    userState.currentUser, title, description, unixTime, false
+                ), openStatusDialog, statusMessage
+            )
+        }
+
+        if (openCreateUpdateDialog.value) {
+            CreateUpdateTaskDialog(openCreateUpdateDialog, today, ::onCreateTask, ::onUpdateTask, selectedTask)
         }
 
         if (openStatusDialog.value) {
@@ -228,10 +313,10 @@ class CalendarPage : Page() {
                 modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()),
             ) {
                 for (day in daysOfWeek) {
-                    CalendarItem(userState, today, day, tasksList)
+                    CalendarItem(userState, today, day, tasksList, openCreateUpdateDialog, selectedTask)
                 }
             }
-            Button(onClick = { openCreateDialog.value = true }) {
+            Button(onClick = { openCreateUpdateDialog.value = true }) {
                 Text("+ Create task")
             }
         }
