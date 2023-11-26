@@ -105,7 +105,7 @@ class MainPage : Page() {
     override fun display(userState: UserState) {
         Column {
             Row {
-                Text("Welcome to $pageName page!", fontSize = 40.sp, color = Color.White)
+                Text("Welcome to $pageName page!", fontSize = 40.sp, color = Color(userState.textColor))
             }
             Spacer(modifier = Modifier.size(10.dp))
             Row(modifier = Modifier.height(200.dp)) {

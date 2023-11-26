@@ -30,7 +30,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun displayTop(currentUser: String, onLogout: () -> Unit) {
+fun displayTop(userState: UserState, darkMode: MutableState<Boolean>, onLogout: () -> Unit) {
     // Display current time
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     var currentTime by remember { mutableStateOf(LocalDateTime.now().format(formatter)) }
@@ -49,21 +49,32 @@ fun displayTop(currentUser: String, onLogout: () -> Unit) {
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            "Welcome ${currentUser}!",
+            "Welcome ${userState.currentUser}!",
             fontSize = 40.sp,
             color = Color.White,
             modifier = Modifier.align(alignment = Alignment.CenterVertically)
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(onClick = onLogout) {
-                Text("Logout")
+            Row {
+                Button(onClick = onLogout) {
+                    Text("Logout")
+                }
+                Column(modifier = Modifier.padding(horizontal = 15.dp)) {
+                    Text("Dark mode:", color = Color.White)
+                    Switch(
+                        checked = darkMode.value,
+                        onCheckedChange = { darkMode.value = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.Gray)
+                    )
+                }
             }
+
             Column(
                 modifier = Modifier.padding(horizontal = 10.dp).fillMaxHeight()
                     .align(alignment = Alignment.CenterVertically)
             ) {
                 Text("Logged in as:", fontWeight = FontWeight.Bold, color = Color.White)
-                Text(currentUser, color = Color.White)
+                Text(userState.currentUser, color = Color.White)
                 Text(currentTime, fontSize = 11.sp, color = Color.White)
             }
         }
@@ -124,34 +135,51 @@ fun App() {
     }
 
     MaterialTheme {
-        Box(modifier = Modifier.fillMaxHeight().background(color = Color(0xff121212))) {
+        Box(modifier = Modifier.fillMaxHeight().background(color = Color(userState.backgroundColor2))) {
             Column(modifier = Modifier.padding(20.dp)) {
-                displayTop(userState.currentUser) { onLogout() }
+                val darkMode = remember { mutableStateOf(true) }
+                displayTop(userState, darkMode) { onLogout() }
+
+                userState = if (darkMode.value) {
+                    userState.copy(
+                        backgroundColor1 = Colors.GRAY.hex,
+                        backgroundColor2 = Colors.BLACK.hex,
+                        textColor = Colors.WHITE.hex,
+                        textColorBold = Colors.CYAN.hex
+                    )
+                } else {
+                    userState.copy(
+                        backgroundColor1 = Colors.WHITE.hex,
+                        backgroundColor2 = Colors.WHITE.hex,
+                        textColor = Colors.BLACK.hex,
+                        textColorBold = Colors.RED.hex
+                    )
+                }
 
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(pages[pageNum].pageName + " | ", color = Color.White)
+                    Text(pages[pageNum].pageName + " | ", color = Color(userState.textColor))
                     ClickableText(
                         AnnotatedString("Main page"),
                         onClick = { pageNum = 0 },
-                        style = TextStyle(color = Color.White)
+                        style = TextStyle(color = Color(userState.textColor))
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     ClickableText(
                         AnnotatedString("News"),
                         onClick = { pageNum = 1 },
-                        style = TextStyle(color = Color.White)
+                        style = TextStyle(color = Color(userState.textColor))
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     ClickableText(
                         AnnotatedString("Calendar"),
                         onClick = { pageNum = 2 },
-                        style = TextStyle(color = Color.White)
+                        style = TextStyle(color = Color(userState.textColor))
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     ClickableText(
                         AnnotatedString("Notes"),
                         onClick = { pageNum = 3 },
-                        style = TextStyle(color = Color.White)
+                        style = TextStyle(color = Color(userState.textColor))
                     )
                 }
                 Row {

@@ -54,13 +54,13 @@ fun createTask(task: TaskClient, openStatusDialog: MutableState<Boolean>, status
 }
 
 @Composable
-fun CalendarItem(today: LocalDate, day: String, tasksList: MutableList<Task>) {
+fun CalendarItem(userState: UserState, today: LocalDate, day: String, tasksList: MutableList<Task>) {
     val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val curDate = curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))
 
     Text(
         "$day ($curDate)",
-        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) Color.Cyan else Color.White,
+        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) Color(userState.textColorBold) else Color(userState.textColor),
         modifier = Modifier.padding(top = 25.dp, bottom = 25.dp)
     )
     Column {
@@ -68,15 +68,15 @@ fun CalendarItem(today: LocalDate, day: String, tasksList: MutableList<Task>) {
             if (task.deadline in curDate.atTime(0, 0).toEpochSecond(ZoneOffset.of("-05:00"))..curDate.atTime(23, 59)
                     .toEpochSecond(ZoneOffset.of("-05:00"))
             ) {
-                TaskItem(task.title)
+                TaskItem(userState, task.title)
             }
         }
     }
 }
 
 @Composable
-fun TaskItem(title: String) {
-    Text(title, color = Color.White)
+fun TaskItem(userState: UserState, title: String) {
+    Text(title, color = Color(userState.textColor))
 }
 
 @Composable
@@ -228,7 +228,7 @@ class CalendarPage : Page() {
                 modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()),
             ) {
                 for (day in daysOfWeek) {
-                    CalendarItem(today, day, tasksList)
+                    CalendarItem(userState, today, day, tasksList)
                 }
             }
             Button(onClick = { openCreateDialog.value = true }) {

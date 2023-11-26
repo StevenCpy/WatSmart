@@ -19,7 +19,7 @@ fun displayNotes(userState: UserState, notesList: MutableList<Note>) {
         notesList.forEach {
             Row(modifier = Modifier.height(60.dp)) {
                 Box(modifier = Modifier.fillMaxHeight().padding(10.dp)) {
-                    Text(it.title, color= Color.White, fontSize = 20.sp)
+                    Text(it.title, color= Color(userState.textColor), fontSize = 20.sp)
                 }
                 val openSaveDialog = rememberSaveable{ mutableStateOf(false) }
 
