@@ -43,20 +43,20 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
             // openSaveDialog.value = false
         }
     ) {
-        Column(modifier = Modifier.background(color = Color(0xff333333)).fillMaxWidth()
+        Column(modifier = Modifier.background(color = Color(userState.backgroundColor1)).fillMaxWidth()
         ) {
             Row(modifier = Modifier.align(Alignment.End)) {
                 Button(
                     onClick = { openSaveDialog.value = false },
                     modifier = Modifier.padding(horizontal = 10.dp),
-                    colors = ButtonDefaults.buttonColors(backgroundColor = Color(0xff333333))
+                    colors = ButtonDefaults.buttonColors(backgroundColor = Color(userState.backgroundColor1))
                 ) {
-                    Text("X", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("X", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(userState.textColor))
                 }
             }
             Row(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(userState.textColor))
                 }
             }
             Row(modifier = Modifier.height(400.dp).fillMaxWidth()) {
@@ -67,7 +67,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                         saveEnabled = true
                     },
                     modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp).verticalScroll(state=rememberScrollState()),
-                    textStyle = TextStyle(fontSize = 20.sp, color = Color.White),
+                    textStyle = TextStyle(fontSize = 20.sp, color = Color(userState.textColor)),
                 )
             }
             Row(modifier = Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.End) {

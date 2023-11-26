@@ -61,7 +61,7 @@ fun noteTaking(userState: UserState) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxHeight().width(200.dp)) {
                 Text("Notes", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
-            Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.fillMaxSize()) {
+            Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.fillMaxSize().padding(horizontal=10.dp)) {
                 Button(onClick = { openDialog.value = true }) {
                     Text("+ Add New Note")
                 }
