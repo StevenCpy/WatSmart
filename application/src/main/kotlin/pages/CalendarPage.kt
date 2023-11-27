@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import client
 import daysOfWeek
@@ -82,9 +84,30 @@ fun updateTask(
     }
 }
 
+fun deleteTask(
+    taskId: String, openStatusDialog: MutableState<Boolean>,
+    statusMessage: MutableState<String>
+) {
+    runBlocking {
+        launch {
+            try {
+                val response: TaskResponse = client.delete("http://localhost:8080/tasks/${taskId}").body()
+                if (response.success) {
+                    statusMessage.value = "Successfully deleted the task!"
+                } else {
+                    statusMessage.value = response.error.toString()
+                }
+                openStatusDialog.value = true
+            } catch (e: Exception) {
+                statusMessage.value = e.message.toString()
+                openStatusDialog.value = true
+            }
+        }
+    }
+}
+
 @Composable
 fun CalendarItem(
-    userState: UserState,
     today: LocalDate,
     day: String,
     tasksList: MutableList<Task>,
@@ -97,7 +120,7 @@ fun CalendarItem(
     Text(
         "$day ($curDate)",
         color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurface,
+        else MaterialTheme.colorScheme.onSurface,
 
         modifier = Modifier.padding(top = 25.dp, bottom = 25.dp)
     )
@@ -119,6 +142,9 @@ fun TaskItem(task: Task, openCreateUpdateDialog: MutableState<Boolean>, selected
         selectedTask.value = task
     }) {
         Text(task.title)
+        if (task.isFinished) {
+            Icon(Icons.Default.Check, contentDescription = "Checkmark", modifier = Modifier.size(16.dp))
+        }
     }
 }
 
@@ -173,7 +199,8 @@ fun CreateUpdateTaskDialog(
     openCreateUpdateDialog: MutableState<Boolean>,
     today: LocalDate,
     onCreateTask: (String, String, Long) -> Unit,
-    onUpdateTask: (String, String, String, Long) -> Unit,
+    onUpdateTask: (String, String, String, Long, Boolean) -> Unit,
+    onDeleteTask: (String) -> Unit,
     selectedTask: MutableState<Task?>
 ) {
     // TODO: this dialog isn't affected by dark mode, fix in another commit
@@ -181,12 +208,14 @@ fun CreateUpdateTaskDialog(
 
     var title by remember { mutableStateOf(selectedTask.value?.title.orEmpty()) }
     var description by remember { mutableStateOf(selectedTask.value?.description.orEmpty()) }
+    var isFinished by remember { mutableStateOf(selectedTask.value?.isFinished) }
     val selectedDate = remember {
         mutableStateOf(
             if (updateMode) Instant.ofEpochSecond(selectedTask.value?.deadline!!).atZone(ZoneOffset.of("-05:00"))
                 .toLocalDate() else today
         )
     }
+
     val expandedDropdown = remember { mutableStateOf(false) }
 
     val unixTime = selectedDate.value.atTime(23, 59).toEpochSecond(ZoneOffset.of("-05:00"))
@@ -230,6 +259,17 @@ fun CreateUpdateTaskDialog(
                 }
                 Text(selectedDate.value.toString())
                 DateDropdown(monthOfDates, expandedDropdown, selectedDate)
+
+                // We assume that when the user creates a task, it's not necessary to toggle task completion
+                // e.g. assumption that new tasks are not finished
+                if (updateMode) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Task completed?")
+                        Checkbox(checked = isFinished == true, onCheckedChange = {
+                            isFinished = it
+                        })
+                    }
+                }
             }
         },
         confirmButton = {
@@ -237,7 +277,7 @@ fun CreateUpdateTaskDialog(
                 enabled = title.trim().isNotEmpty() && description.trim().isNotEmpty(),
                 onClick = {
                     if (updateMode) {
-                        onUpdateTask(selectedTask.value!!.id, title, description, unixTime)
+                        onUpdateTask(selectedTask.value!!.id, title, description, unixTime, isFinished!!)
                     } else {
                         onCreateTask(title, description, unixTime)
                     }
@@ -254,6 +294,19 @@ fun CreateUpdateTaskDialog(
                     selectedTask.value = null
                 }) {
                 Text("Cancel")
+            }
+            if (updateMode) {
+                Button(
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = MaterialTheme.colorScheme.error
+                    ),
+                    onClick = {
+                        onDeleteTask(selectedTask.value!!.id)
+                        openCreateUpdateDialog.value = false
+                        selectedTask.value = null
+                    }) {
+                    Text("Delete", color=MaterialTheme.colorScheme.onError)
+                }
             }
         }
     )
@@ -295,16 +348,29 @@ class CalendarPage : Page() {
             )
         }
 
-        fun onUpdateTask(taskId: String, title: String, description: String, unixTime: Long) {
+        fun onUpdateTask(taskId: String, title: String, description: String, unixTime: Long, isFinished: Boolean) {
             updateTask(
                 taskId, TaskClient(
-                    userState.currentUser, title, description, unixTime, false
+                    userState.currentUser, title, description, unixTime, isFinished
                 ), openStatusDialog, statusMessage
             )
         }
 
+        fun onDeleteTask(taskId: String) {
+            deleteTask(
+                taskId, openStatusDialog, statusMessage
+            )
+        }
+
         if (openCreateUpdateDialog.value) {
-            CreateUpdateTaskDialog(openCreateUpdateDialog, today, ::onCreateTask, ::onUpdateTask, selectedTask)
+            CreateUpdateTaskDialog(
+                openCreateUpdateDialog,
+                today,
+                ::onCreateTask,
+                ::onUpdateTask,
+                ::onDeleteTask,
+                selectedTask
+            )
         }
 
         if (openStatusDialog.value) {
@@ -316,11 +382,12 @@ class CalendarPage : Page() {
                 modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()),
             ) {
                 for (day in daysOfWeek) {
-                    CalendarItem(userState, today, day, tasksList, openCreateUpdateDialog, selectedTask)
+                    CalendarItem(today, day, tasksList, openCreateUpdateDialog, selectedTask)
                 }
             }
             Button(onClick = { openCreateUpdateDialog.value = true }) {
-                Text("+ Create task")
+                Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(16.dp))
+                Text("Create task")
             }
         }
     }

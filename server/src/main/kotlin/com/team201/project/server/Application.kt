@@ -1,14 +1,11 @@
 package com.team201.project.server
 
 import ErrorResponse
-import Note
 import NoteClient
-import Task
 import TaskClient
 import UserLogin
 import UserRegistration
 import com.team201.project.server.plugins.configureRouting
-import com.team201.project.server.plugins.configureSecurity
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -79,6 +76,5 @@ fun Application.module() {
             explicitNulls = false
         })
     }
-    configureSecurity()
     configureRouting()
 }
