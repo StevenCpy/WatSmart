@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.time.*
 import java.time.temporal.TemporalAdjusters
+import androidx.compose.material3.MaterialTheme
+
 
 fun createTask(task: TaskClient, openStatusDialog: MutableState<Boolean>, statusMessage: MutableState<String>) {
     runBlocking {
@@ -94,9 +96,9 @@ fun CalendarItem(
 
     Text(
         "$day ($curDate)",
-        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) Color(userState.textColorBold) else Color(
-            userState.textColor
-        ),
+        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurface,
+
         modifier = Modifier.padding(top = 25.dp, bottom = 25.dp)
     )
     Column {

@@ -1,23 +1,17 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material3.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.WindowState
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -29,6 +23,26 @@ import pages.*
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+
+// setup dark/light color theme
+@Composable
+fun AppTheme(
+    darkTheme: Boolean,
+    content: @Composable () -> Unit
+) {
+    val colorScheme =
+        if (!darkTheme) {
+            lightColorScheme()
+        } else {
+            darkColorScheme()
+        }
+    MaterialTheme(
+        colorScheme = colorScheme,
+        content = content
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun displayTop(userState: UserState, darkMode: MutableState<Boolean>, onLogout: () -> Unit) {
     // Display current time
@@ -41,44 +55,30 @@ fun displayTop(userState: UserState, darkMode: MutableState<Boolean>, onLogout: 
         }
     }
 
-    Row(modifier = Modifier.height(80.dp).background(color = Color(0xff333333))) {
-        Image(
-            painter = painterResource("note-taking icon.png"),
-            contentDescription = "logo",
-            modifier = Modifier.fillMaxHeight()
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            "Welcome ${userState.currentUser}!",
-            fontSize = 40.sp,
-            color = Color.White,
-            modifier = Modifier.align(alignment = Alignment.CenterVertically)
-        )
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Row {
-                Button(onClick = onLogout) {
-                    Text("Logout")
-                }
-                Column(modifier = Modifier.padding(horizontal = 15.dp)) {
-                    Text("Dark mode:", color = Color.White)
-                    Switch(
-                        checked = darkMode.value,
-                        onCheckedChange = { darkMode.value = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Color.Gray)
-                    )
-                }
+    CenterAlignedTopAppBar(
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            titleContentColor = MaterialTheme.colorScheme.primary,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+        title = { Text("Welcome ${userState.currentUser}!") },
+        actions = {
+            IconButton(onClick = onLogout) {
+                Icon(
+                    painter = painterResource("logout.png"),
+                    contentDescription = "logout",
+                    modifier = Modifier.size(25.dp)
+                )
             }
-
-            Column(
-                modifier = Modifier.padding(horizontal = 10.dp).fillMaxHeight()
-                    .align(alignment = Alignment.CenterVertically)
-            ) {
-                Text("Logged in as:", fontWeight = FontWeight.Bold, color = Color.White)
-                Text(userState.currentUser, color = Color.White)
-                Text(currentTime, fontSize = 11.sp, color = Color.White)
+            IconButton(onClick = { darkMode.value = !darkMode.value }) {
+                Icon(
+                    painter = painterResource("darkMode.png"),
+                    contentDescription = "dark mode",
+                    modifier = Modifier.size(25.dp)
+                )
             }
         }
-    }
+    )
 }
 
 @Composable
@@ -86,11 +86,35 @@ fun displayTop(userState: UserState, darkMode: MutableState<Boolean>, onLogout: 
 fun App() {
     val pages = listOf(MainPage(), NewsPage(), CalendarPage(), NotesPage())
     var pageNum by remember { mutableStateOf(0) }
+    val pageIcons = listOf(
+        painterResource("home.png"),
+        painterResource("news.png"),
+        painterResource("calendar.png"),
+        painterResource("note.png")
+    )
 
     // Login + Registration
     var userState by remember { mutableStateOf(UserState()) }
     var userSuccess: String? by remember { mutableStateOf(null) }
     var userError: String? by remember { mutableStateOf(null) }
+
+    val darkMode = remember { mutableStateOf(true) }
+    userState = if (darkMode.value) {
+        userState.copy(
+            backgroundColor1 = Colors.GRAY.hex,
+            backgroundColor2 = Colors.BLACK.hex,
+            textColor = Colors.WHITE.hex,
+            textColorBold = Colors.CYAN.hex
+        )
+    } else {
+        userState.copy(
+            backgroundColor1 = Colors.WHITE.hex,
+            backgroundColor2 = Colors.WHITE.hex,
+            textColor = Colors.BLACK.hex,
+            textColorBold = Colors.RED.hex
+        )
+    }
+
 
     fun onLogin(username: String, password: String) {
         runBlocking {
@@ -134,54 +158,27 @@ fun App() {
         return
     }
 
-    MaterialTheme {
-        Box(modifier = Modifier.fillMaxHeight().background(color = Color(userState.backgroundColor2))) {
+    AppTheme(darkMode.value) {
+        Box(modifier = Modifier.fillMaxHeight().background(color = MaterialTheme.colorScheme.background)) {
             Column(modifier = Modifier.padding(20.dp)) {
-                val darkMode = remember { mutableStateOf(true) }
+                // title section
                 displayTop(userState, darkMode) { onLogout() }
 
-                userState = if (darkMode.value) {
-                    userState.copy(
-                        backgroundColor1 = Colors.GRAY.hex,
-                        backgroundColor2 = Colors.BLACK.hex,
-                        textColor = Colors.WHITE.hex,
-                        textColorBold = Colors.CYAN.hex
-                    )
-                } else {
-                    userState.copy(
-                        backgroundColor1 = Colors.WHITE.hex,
-                        backgroundColor2 = Colors.WHITE.hex,
-                        textColor = Colors.BLACK.hex,
-                        textColorBold = Colors.RED.hex
-                    )
+                // navigation bar
+                NavigationBar (
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    pages.forEachIndexed { index, page ->
+                        NavigationBarItem(
+                            icon =  { Icon(pageIcons[index], contentDescription = null, modifier = Modifier.size(30.dp)) },
+                            label = { Text(page.pageName) },
+                            selected = pageNum == index,
+                            onClick = { pageNum = index }
+                        )
+                    }
                 }
 
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(pages[pageNum].pageName + " | ", color = Color(userState.textColor))
-                    ClickableText(
-                        AnnotatedString("Main page"),
-                        onClick = { pageNum = 0 },
-                        style = TextStyle(color = Color(userState.textColor))
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    ClickableText(
-                        AnnotatedString("News"),
-                        onClick = { pageNum = 1 },
-                        style = TextStyle(color = Color(userState.textColor))
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    ClickableText(
-                        AnnotatedString("Calendar"),
-                        onClick = { pageNum = 2 },
-                        style = TextStyle(color = Color(userState.textColor))
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    ClickableText(
-                        AnnotatedString("Notes"),
-                        onClick = { pageNum = 3 },
-                        style = TextStyle(color = Color(userState.textColor))
-                    )
-                }
+                // display page content
                 Row {
                     pages[pageNum].display(userState)
                 }
