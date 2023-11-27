@@ -240,6 +240,7 @@ fun CreateUpdateTaskDialog(
                         onCreateTask(title, description, unixTime)
                     }
                     openCreateUpdateDialog.value = false
+                    selectedTask.value = null
                 }) {
                 Text(if (updateMode) "Update" else "Create")
             }
