@@ -45,3 +45,19 @@ dependencies {
     // MongoDB Kotlin driver dependency
     implementation("org.mongodb:mongodb-driver-kotlin-coroutine:4.10.1")
 }
+
+tasks.build {
+    doLast {
+        // running build with ./gradlew or team201-project build task
+        try {
+            File("server/build/libs/server-all.jar")
+                .copyTo(File("server/server-all.jar"), overwrite = true)
+        // running build with server build task
+        } catch(ex: Exception) {
+            File("build/libs/server-all.jar")
+                .copyTo(File("server-all.jar"), overwrite = true)
+        }
+
+        println("server-all.jar successfully created and moved to root server directory!")
+    }
+}
