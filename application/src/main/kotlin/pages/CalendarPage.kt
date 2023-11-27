@@ -305,7 +305,7 @@ fun CreateUpdateTaskDialog(
                         openCreateUpdateDialog.value = false
                         selectedTask.value = null
                     }) {
-                    Text("Delete")
+                    Text("Delete", color=MaterialTheme.colorScheme.onError)
                 }
             }
         }
