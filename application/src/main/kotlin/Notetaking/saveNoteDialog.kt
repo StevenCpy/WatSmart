@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,10 +26,11 @@ import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import UserState
+import androidx.compose.foundation.text.BasicTextField
 
 @Composable
 fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
-    val title = note.title
+    var title by rememberSaveable{ mutableStateOf(note.title) }
     var text by rememberSaveable{ mutableStateOf(note.content) }
     var saveEnabled by rememberSaveable{ mutableStateOf(false) }
     val openSaveNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
@@ -39,35 +41,37 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
     }
 
     Dialog(
-        onDismissRequest = {
-            // openSaveDialog.value = false
-        }
+        onDismissRequest = {}
     ) {
-        Column(modifier = Modifier.background(color = Color(userState.backgroundColor1)).fillMaxWidth()
-        ) {
+        Column(modifier = Modifier.background(color = MaterialTheme.colorScheme.background).fillMaxWidth()) {
             Row(modifier = Modifier.align(Alignment.End)) {
                 Button(
                     onClick = { openSaveDialog.value = false },
                     modifier = Modifier.padding(horizontal = 10.dp),
-                    colors = ButtonDefaults.buttonColors(backgroundColor = Color(userState.backgroundColor1))
+                    colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colorScheme.background)
                 ) {
-                    Text("X", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(userState.textColor))
+                    Text("X", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(userState.textColor))
-                }
+            Column(modifier = Modifier.fillMaxWidth().height(50.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                BasicTextField(
+                    value = title,
+                    onValueChange = {
+                        title = if (it.length <= TITLE_MAX_LENGTH) it else title
+                        saveEnabled = (title != note.title) or (text != note.content)  // Save button only active if title or content changes
+                    },
+                    textStyle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary),
+                )
             }
-            Row(modifier = Modifier.height(400.dp).fillMaxWidth()) {
+            Row(modifier = Modifier.height(400.dp)) {
                 TextField(
                     value = text,
                     onValueChange = {
                         text = it
-                        saveEnabled = true
+                        saveEnabled = (title != note.title) or (text != note.content)   // Save button only active if title or content changes
                     },
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp).verticalScroll(state=rememberScrollState()),
-                    textStyle = TextStyle(fontSize = 20.sp, color = Color(userState.textColor)),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp).verticalScroll(state = rememberScrollState()),
+                    textStyle = TextStyle(fontSize = 20.sp, color = MaterialTheme.colorScheme.primary),
                 )
             }
             Row(modifier = Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.End) {
@@ -78,9 +82,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                 }
 
                 Button(
-                    onClick = {
-                        openDeleteConfirmDialog.value = true
-                    },
+                    onClick = { openDeleteConfirmDialog.value = true },
                     colors = ButtonDefaults.buttonColors(backgroundColor = Color.Red)
                 ) {
                     Text("Delete note", fontWeight = FontWeight.Bold)
@@ -90,6 +92,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
 
                 Button(
                     onClick = {
+                        note.title = title
                         note.content = text
                         runBlocking {
                             launch {

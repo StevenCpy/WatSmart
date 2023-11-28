@@ -9,6 +9,6 @@ data class Note(
     @BsonRepresentation(BsonType.OBJECT_ID)
     var id: String,
     val username: String,
-    val title: String,
+    var title: String,
     var content: String,
 )

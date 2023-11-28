@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
@@ -32,9 +33,9 @@ fun AppTheme(
 ) {
     val colorScheme =
         if (!darkTheme) {
-            lightColorScheme()
+            lightColorScheme(primary = Color.Black)
         } else {
-            darkColorScheme()
+            darkColorScheme(primary = Color.White)
         }
     MaterialTheme(
         colorScheme = colorScheme,
@@ -49,7 +50,7 @@ fun displayTop(userState: UserState, darkMode: MutableState<Boolean>, onLogout: 
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     var currentTime by remember { mutableStateOf(LocalDateTime.now().format(formatter)) }
     LaunchedEffect(Unit) {
-        while(true) {
+        while (true) {
             currentTime = LocalDateTime.now().format(formatter)
             delay(1000)
         }
@@ -99,22 +100,6 @@ fun App() {
     var userError: String? by remember { mutableStateOf(null) }
 
     val darkMode = remember { mutableStateOf(true) }
-    userState = if (darkMode.value) {
-        userState.copy(
-            backgroundColor1 = Colors.GRAY.hex,
-            backgroundColor2 = Colors.BLACK.hex,
-            textColor = Colors.WHITE.hex,
-            textColorBold = Colors.CYAN.hex
-        )
-    } else {
-        userState.copy(
-            backgroundColor1 = Colors.WHITE.hex,
-            backgroundColor2 = Colors.WHITE.hex,
-            textColor = Colors.BLACK.hex,
-            textColorBold = Colors.RED.hex
-        )
-    }
-
 
     fun onLogin(username: String, password: String) {
         runBlocking {

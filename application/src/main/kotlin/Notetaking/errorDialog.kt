@@ -17,9 +17,7 @@ import androidx.compose.ui.window.Dialog
 @Composable
 fun errorDialog(openErrorDialog: MutableState<Boolean>, errorMessage: String) {
     Dialog(
-        onDismissRequest = {
-            // openErrorDialog.value = false
-        }
+        onDismissRequest = {}
     ) {
         Column(modifier = Modifier.background(color = Color.Gray)) {
             Row {
