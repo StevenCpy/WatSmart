@@ -41,7 +41,7 @@ fun createNewNote(userState: UserState, title: String) : Pair<String, Note> {
 // creates a new Note object using createNewNote, then adds it to the list of notes
 @Composable
 fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
-    var text by rememberSaveable { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
     val openAddNewNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
 
     val errorMessage = "Note could not be added.  Try again."
@@ -50,24 +50,23 @@ fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, no
     }
 
     AlertDialog(
-        onDismissRequest = {
-            // openDialog.value = false
-        },
-        title = { Text("Add new note") },
+        onDismissRequest = {},
+        title = { Text("Create note") },
         text = {
             TextField(
-                value = text,
+                value = title,
                 placeholder = { Text("Enter title of new note") },
+                label = { Text("Title") },
                 onValueChange = {
-                    text = it
+                    title = if (it.length <= TITLE_MAX_LENGTH) it else title
                 }
             )
         },
         confirmButton = {
             Button(
-                enabled = text.trim().isNotEmpty(),
+                enabled = title.trim().isNotEmpty(),
                 onClick = {
-                    val (status, newNote) = createNewNote(userState, text)
+                    val (status, newNote) = createNewNote(userState, title)
                     if (status == "SUCCESS") {
                         notesList.add(newNote)
                     } else {
@@ -75,7 +74,7 @@ fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, no
                     }
                     openDialog.value = false
                 }) {
-                Text("Create new note")
+                Text("Create note")
             }
         },
         dismissButton = {
