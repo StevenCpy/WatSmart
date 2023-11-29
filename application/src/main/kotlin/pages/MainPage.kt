@@ -80,7 +80,6 @@ fun MainPageNewsComponent(articleList: List<NewsArticle>) {
             "News",
             modifier = Modifier.fillMaxWidth().padding(5.dp),
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.h5,
             color = m3.colorScheme.primary
         )
@@ -130,7 +129,6 @@ fun MainPageCalendarComponent(tasksList: List<Task>) {
             "To-do",
             modifier = Modifier.fillMaxWidth().padding(5.dp),
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.h5,
             color = m3.colorScheme.primary
         )
