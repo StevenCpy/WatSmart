@@ -99,7 +99,7 @@ fun App() {
     var userSuccess: String? by remember { mutableStateOf(null) }
     var userError: String? by remember { mutableStateOf(null) }
 
-    val darkMode = remember { mutableStateOf(true) }
+    val darkMode = remember { mutableStateOf(false) }
 
     fun onLogin(username: String, password: String) {
         runBlocking {

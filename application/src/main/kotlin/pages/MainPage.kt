@@ -1,17 +1,17 @@
 package pages
 
 import NewsArticle
+import Task
 import UserState
 import WEATHER_TOKEN
 import Weather
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.material.Text
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Button
-import androidx.compose.material.Card
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +25,12 @@ import io.ktor.client.request.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import client
+import io.ktor.http.*
+import java.text.SimpleDateFormat
+import java.time.ZoneOffset
+import java.util.*
+
+val m3 = androidx.compose.material3.MaterialTheme;
 
 fun fetchWeather(): Weather? {
     var weatherResponse: Weather? = null
@@ -44,52 +50,114 @@ fun WeatherSection(weather: Weather) {
         modifier = Modifier
             .padding(8.dp)
             .fillMaxWidth(),
-        elevation = 4.dp
+        elevation = 4.dp,
+        backgroundColor = m3.colorScheme.tertiaryContainer,
     ) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
-            Text(text = "Waterloo", style = MaterialTheme.typography.h5)
+            Text(text = "Waterloo", style = MaterialTheme.typography.h5, color = m3.colorScheme.secondary)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Temperature: ${weather.current.temp_c}°C", style = MaterialTheme.typography.body1)
+            Text(text = "Temperature: ${weather.current.temp_c}°C", style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Description: ${weather.current.condition.text}", style = MaterialTheme.typography.body1)
+            Text(text = "Description: ${weather.current.condition.text}", style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
         }
     }
 }
 
 @Composable
-fun MainPageNewsComponent(article: NewsArticle) {
+fun MainPageNewsComponent(articleList: List<NewsArticle>) {
     val handler = LocalUriHandler.current
     Box(
-        modifier = Modifier.fillMaxWidth().fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333)))
-            .background(color = Color.Gray)
+        modifier = Modifier.fillMaxWidth().fillMaxHeight().border(BorderStroke(5.dp, m3.colorScheme.background))
+            .background(color = m3.colorScheme.tertiaryContainer).padding(10.dp) then Modifier.verticalScroll(
+            rememberScrollState()
+        )
     ) {
         Text(
             "News",
             modifier = Modifier.fillMaxWidth().padding(5.dp),
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.h5
+            style = MaterialTheme.typography.h5,
+            color = m3.colorScheme.primary
         )
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(25.dp))
-            Text(text = article.title, fontWeight = FontWeight.Bold)
-            if (!article.description.isNullOrBlank()) {
-                Text(text = article.description!!)
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(
-                onClick = {
-                    // Open the article in a browser
-                    handler.openUri(article.url)
+        Column {
+            Spacer(modifier = Modifier.height(40.dp))
+            for (i in 0..3) {
+                val article = articleList[i];
+                Card(
+                    modifier = Modifier
+                        .padding(1.dp)
+                        .fillMaxWidth(),
+                    elevation = 4.dp,
+                    backgroundColor = m3.colorScheme.secondaryContainer,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        Text(
+                            text = article.title,
+                            fontWeight = FontWeight.Bold,
+                            color = m3.colorScheme.onSecondaryContainer
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                // Open the article in a browser
+                                handler.openUri(article.url)
+                            }
+                        ) {
+                            Text("Read More")
+                        }
+                    }
                 }
-            ) {
-                Text("Read More")
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun MainPageCalendarComponent(tasksList: List<Task>) {
+    Box(
+        modifier = Modifier.fillMaxWidth(0.5F).fillMaxHeight().border(BorderStroke(5.dp, m3.colorScheme.background))
+            .background(color = m3.colorScheme.tertiaryContainer).padding(10.dp) then Modifier.verticalScroll(rememberScrollState())
+    ) {
+        Text(
+            "To-do",
+            modifier = Modifier.fillMaxWidth().padding(5.dp),
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.h5,
+            color = m3.colorScheme.primary
+        )
+        Column {
+            Spacer(modifier = Modifier.height(40.dp))
+            for (i in 0..4) {
+                if (tasksList.size <= i) return;
+
+                val task = tasksList[i]
+                Card(
+                    modifier = Modifier
+                        .padding(1.dp)
+                        .fillMaxWidth(),
+                    elevation = 4.dp,
+                    backgroundColor = m3.colorScheme.secondaryContainer,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .fillMaxWidth()
+                    ) {
+                        Text(text = task.title, style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(text = "Deadline: ${SimpleDateFormat("yyyy/MM/dd").format(Date(task.deadline * 1000))}", style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }
@@ -100,33 +168,32 @@ class MainPage : Page() {
 
     private val weather = fetchWeather()
     private val newsList = fetchNews()
+    private var tasksList = listOf<Task>();
 
     @Composable
     override fun display(userState: UserState) {
-        Column {
-            Row {
-                Text("Welcome to $pageName page!", fontSize = 40.sp)
+        runBlocking {
+            launch {
+                tasksList = client.get("http://localhost:8080/tasks") {
+                    url {
+                        parameters.append("username", userState.currentUser)
+                    }
+                    contentType(ContentType.Application.Json)
+                }.body<List<Task>>().sortedBy { it.deadline }
             }
-            Spacer(modifier = Modifier.size(10.dp))
-            Row(modifier = Modifier.height(200.dp)) {
+        }
+
+        Column {
+            Spacer(modifier = Modifier.height(25.dp))
+            Row(modifier = Modifier.height(150.dp)) {
                 if (weather != null) {
                     WeatherSection(weather)
                 }
             }
-            Row(modifier = Modifier.height(200.dp)) {
-                Box(
-                    modifier = Modifier.fillMaxWidth(0.5F).fillMaxHeight().border(BorderStroke(5.dp, Color(0xff333333)))
-                        .background(color = Color.Gray)
-                ) {
-                    Text(
-                        "Calendar",
-                        modifier = Modifier.fillMaxWidth().padding(5.dp),
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+            Row(modifier = Modifier.fillMaxHeight()) {
+                MainPageCalendarComponent(tasksList)
                 if (newsList != null) {
-                    MainPageNewsComponent(newsList[0])
+                    MainPageNewsComponent(newsList)
                 }
             }
         }
