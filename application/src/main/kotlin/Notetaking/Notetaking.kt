@@ -67,10 +67,9 @@ fun noteTaking(userState: UserState) {
             }
             Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.fillMaxSize().padding(horizontal=10.dp)) {
                 Button(
-                    onClick = { openDialog.value = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xff3C9012)))
+                    onClick = { openDialog.value = true },)
                 {
-                    Text("+ New Note", color = Color.White)
+                    Text("+ New Note")
                 }
             }
         }
