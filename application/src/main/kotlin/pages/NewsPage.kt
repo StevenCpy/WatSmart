@@ -8,6 +8,7 @@ import androidx.compose.foundation.*
 import androidx.compose.material.Text
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
+import androidx.compose.material.Card
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,15 +35,24 @@ fun fetchNews(): List<NewsArticle>? {
 @Composable
 fun NewsItem(article: NewsArticle) {
     val handler = LocalUriHandler.current
-    Box(
-        modifier = Modifier.fillMaxWidth().border(BorderStroke(5.dp, Color(0xff333333))).background(color = Color.Gray)
+    Card(
+        modifier = Modifier
+            .padding(1.dp)
+            .fillMaxWidth(),
+        elevation = 4.dp,
+        backgroundColor = m3.colorScheme.secondaryContainer,
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            Text(text = article.title, fontWeight = FontWeight.Bold)
+            Text(
+                text = article.title,
+                fontWeight = FontWeight.Bold,
+                color = m3.colorScheme.onSecondaryContainer
+            )
+            Spacer(modifier = Modifier.height(8.dp))
             if (!article.description.isNullOrBlank()) {
-                Text(text = article.description!!)
+                Text(text = article.description!!, color = m3.colorScheme.onSecondaryContainer)
             }
             Spacer(modifier = Modifier.height(8.dp))
             Button(
@@ -55,6 +65,7 @@ fun NewsItem(article: NewsArticle) {
             }
         }
     }
+    Spacer(modifier = Modifier.height(8.dp))
 }
 
 class NewsPage : Page() {
@@ -67,6 +78,7 @@ class NewsPage : Page() {
         Column(
             modifier = Modifier.fillMaxSize() then Modifier.verticalScroll(rememberScrollState())
         ) {
+            Spacer(modifier = Modifier.height(8.dp))
             if (newsList != null) {
                 for (article in newsList) {
                     NewsItem(article)
