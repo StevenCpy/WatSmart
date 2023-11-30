@@ -4,8 +4,10 @@ import Task
 import TaskClient
 import TaskResponse
 import UserState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
@@ -25,6 +27,8 @@ import kotlinx.coroutines.runBlocking
 import java.time.*
 import java.time.temporal.TemporalAdjusters
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 
 fun createTask(task: TaskClient, openStatusDialog: MutableState<Boolean>, statusMessage: MutableState<String>) {
@@ -116,20 +120,23 @@ fun CalendarItem(
 ) {
     val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val curDate = curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))
+    Row(
+        modifier = Modifier.padding(bottom = 10.dp, top = 10.dp)
+    ) {
+        Text(
+            "$day\n$curDate",
+            color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurface,
 
-    Text(
-        "$day ($curDate)",
-        color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) MaterialTheme.colorScheme.error
-        else MaterialTheme.colorScheme.onSurface,
-
-        modifier = Modifier.padding(top = 25.dp, bottom = 25.dp)
-    )
-    Column {
-        for (task in tasksList) {
-            if (task.deadline in curDate.atTime(0, 0).toEpochSecond(ZoneOffset.of("-05:00"))..curDate.atTime(23, 59)
-                    .toEpochSecond(ZoneOffset.of("-05:00"))
-            ) {
-                TaskItem(task, openCreateUpdateDialog, selectedTask)
+            modifier = Modifier.padding(end = 5.dp).width(100.dp)
+        )
+        Column {
+            for (task in tasksList) {
+                if (task.deadline in curDate.atTime(0, 0).toEpochSecond(ZoneOffset.of("-05:00"))..curDate.atTime(23, 59)
+                        .toEpochSecond(ZoneOffset.of("-05:00"))
+                ) {
+                    TaskItem(task, openCreateUpdateDialog, selectedTask)
+                }
             }
         }
     }
@@ -137,15 +144,33 @@ fun CalendarItem(
 
 @Composable
 fun TaskItem(task: Task, openCreateUpdateDialog: MutableState<Boolean>, selectedTask: MutableState<Task?>) {
-    OutlinedButton(onClick = {
-        openCreateUpdateDialog.value = true
-        selectedTask.value = task
-    }) {
-        Text(task.title)
-        if (task.isFinished) {
-            Icon(Icons.Default.Check, contentDescription = "Checkmark", modifier = Modifier.size(16.dp))
+    Card(
+        modifier = Modifier
+            .padding(1.dp)
+            .fillMaxWidth()
+            .clickable {
+                openCreateUpdateDialog.value = true
+                selectedTask.value = task
+            },
+        elevation = 4.dp,
+        backgroundColor = m3.colorScheme.tertiaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Text(
+                text = task.title,
+                fontWeight = FontWeight.Bold,
+                color = m3.colorScheme.onTertiaryContainer,
+                modifier = Modifier.weight(1f)
+            )
+            if (task.isFinished) {
+                Text(text = "Completed", color = m3.colorScheme.onTertiaryContainer, modifier = Modifier.padding(end = 5.dp))
+                Icon(Icons.Default.Check, contentDescription = "Checkmark", modifier = Modifier.size(16.dp), tint = m3.colorScheme.onTertiaryContainer)
+            }
         }
     }
+    Spacer(modifier = Modifier.height(8.dp))
 }
 
 @Composable
@@ -229,51 +254,73 @@ fun CreateUpdateTaskDialog(
             openCreateUpdateDialog.value = false
             selectedTask.value = null
         },
-        title = { Text(if (updateMode) "Update task" else "Create task") },
+        title = { Text(if (updateMode) "Update task" else "Create task", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = m3.colorScheme.onBackground) },
         text = {
-            Column {
-                TextField(
-                    label = {
-                        Text("Task title")
-                    },
-                    value = title,
-                    placeholder = { Text("Enter title of task") },
-                    onValueChange = {
-                        title = it
-                    }
-                )
-                TextField(
-                    label = {
-                        Text("Task description")
-                    },
-                    value = description,
-                    placeholder = { Text("Enter description of task") },
-                    onValueChange = {
-                        description = it
-                    }
-                )
-                OutlinedButton(
-                    onClick = { expandedDropdown.value = true }) {
-                    // TODO: a clearer message for both create/update task
-                    Text("Select a deadline for the task (end of day)")
-                }
-                Text(selectedDate.value.toString())
-                DateDropdown(monthOfDates, expandedDropdown, selectedDate)
+            Row(
+                modifier = Modifier.padding(top = 30.dp)
+            ) {
+                Column (modifier = Modifier.padding(end = 20.dp)) {
+                    TextField(
+                        label = {
+                            Text("Task name", color = m3.colorScheme.onBackground)
+                        },
+                        value = title,
+                        placeholder = { Text("Enter name", color = m3.colorScheme.onBackground) },
+                        onValueChange = {
+                            title = it
+                        },
+                        colors = TextFieldDefaults.textFieldColors(textColor = m3.colorScheme.onBackground)
+                    )
+                    TextField(
+                        label = {
+                            Text("Task description", color = m3.colorScheme.onBackground)
+                        },
+                        value = description,
+                        placeholder = { Text("Enter description", color = m3.colorScheme.onBackground) },
+                        onValueChange = {
+                            description = it
+                        },
+                        colors = TextFieldDefaults.textFieldColors(textColor = m3.colorScheme.onBackground)
+                    )
 
-                // We assume that when the user creates a task, it's not necessary to toggle task completion
-                // e.g. assumption that new tasks are not finished
-                if (updateMode) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Task completed?")
-                        Checkbox(checked = isFinished == true, onCheckedChange = {
-                            isFinished = it
-                        })
+                    // We assume that when the user creates a task, it's not necessary to toggle task completion
+                    // e.g. assumption that new tasks are not finished
+                    if (updateMode) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Task completed?", color = m3.colorScheme.onBackground)
+                            Checkbox(
+                                checked = isFinished == true,
+                                colors = CheckboxDefaults.colors(
+                                    uncheckedColor = m3.colorScheme.onBackground,
+                                    checkedColor = m3.colorScheme.onPrimaryContainer,
+                                    checkmarkColor = m3.colorScheme.primaryContainer
+                                ),
+                                onCheckedChange = {
+                                    isFinished = it
+                                }
+                            )
+                        }
                     }
+                }
+                Column {
+                    OutlinedButton(
+                        onClick = { expandedDropdown.value = true },
+                        modifier = Modifier.padding(bottom = 10.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(backgroundColor = m3.colorScheme.primaryContainer, contentColor = m3.colorScheme.onPrimaryContainer),
+                    ) {
+                        // TODO: a clearer message for both create/update task
+                        Text("Select deadline date")
+                    }
+                    Text(selectedDate.value.toString(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = m3.colorScheme.onBackground)
+                    DateDropdown(monthOfDates, expandedDropdown, selectedDate)
                 }
             }
         },
         confirmButton = {
             Button(
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer
+                ),
                 enabled = title.trim().isNotEmpty() && description.trim().isNotEmpty(),
                 onClick = {
                     if (updateMode) {
@@ -284,31 +331,35 @@ fun CreateUpdateTaskDialog(
                     openCreateUpdateDialog.value = false
                     selectedTask.value = null
                 }) {
-                Text(if (updateMode) "Update" else "Create")
+                Text(if (updateMode) "Update" else "Create", color = m3.colorScheme.onPrimaryContainer)
             }
         },
         dismissButton = {
             Button(
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer
+                ),
                 onClick = {
                     openCreateUpdateDialog.value = false
                     selectedTask.value = null
                 }) {
-                Text("Cancel")
+                Text("Cancel", color = m3.colorScheme.onPrimaryContainer)
             }
             if (updateMode) {
                 Button(
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = MaterialTheme.colorScheme.error
+                        backgroundColor = m3.colorScheme.errorContainer
                     ),
                     onClick = {
                         onDeleteTask(selectedTask.value!!.id)
                         openCreateUpdateDialog.value = false
                         selectedTask.value = null
                     }) {
-                    Text("Delete", color=MaterialTheme.colorScheme.onError)
+                    Text("Delete", color = m3.colorScheme.error)
                 }
             }
-        }
+        },
+        backgroundColor = m3.colorScheme.background,
     )
 }
 
@@ -379,15 +430,21 @@ class CalendarPage : Page() {
 
         Row(verticalAlignment = Alignment.Top) {
             Column(
-                modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()).padding(end = 25.dp),
             ) {
                 for (day in daysOfWeek) {
                     CalendarItem(today, day, tasksList, openCreateUpdateDialog, selectedTask)
                 }
             }
-            Button(onClick = { openCreateUpdateDialog.value = true }) {
-                Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(16.dp))
-                Text("Create task")
+
+            OutlinedButton(
+                modifier= Modifier.size(65.dp).align(Alignment.Bottom),
+                onClick = { openCreateUpdateDialog.value = true },
+                shape = CircleShape,
+                colors = ButtonDefaults.outlinedButtonColors(backgroundColor = m3.colorScheme.primaryContainer, contentColor = m3.colorScheme.onPrimaryContainer),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(25.dp))
             }
         }
     }
