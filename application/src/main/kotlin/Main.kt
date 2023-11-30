@@ -85,13 +85,14 @@ fun displayTop(userState: UserState, darkMode: MutableState<Boolean>, onLogout: 
 @Composable
 @Preview
 fun App() {
-    val pages = listOf(MainPage(), NewsPage(), CalendarPage(), NotesPage())
+    val pages = listOf(MainPage(), NewsPage(), CalendarPage(), EventsPage(), NotesPage())
     var pageNum by remember { mutableStateOf(0) }
     val pageIcons = listOf(
         painterResource("home.png"),
         painterResource("news.png"),
         painterResource("calendar.png"),
-        painterResource("note.png")
+        painterResource("events.png"),
+        painterResource("note.png"),
     )
 
     // Login + Registration
