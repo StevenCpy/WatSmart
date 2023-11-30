@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import client
 import io.ktor.http.*
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.*
 
@@ -121,6 +122,8 @@ fun MainPageNewsComponent(articleList: List<NewsArticle>) {
 
 @Composable
 fun MainPageCalendarComponent(tasksList: List<Task>) {
+    val today: Date = Date()
+
     Box(
         modifier = Modifier.fillMaxWidth(0.5F).fillMaxHeight().border(BorderStroke(5.dp, m3.colorScheme.background))
             .background(color = m3.colorScheme.tertiaryContainer).padding(10.dp) then Modifier.verticalScroll(rememberScrollState())
@@ -134,10 +137,18 @@ fun MainPageCalendarComponent(tasksList: List<Task>) {
         )
         Column {
             Spacer(modifier = Modifier.height(40.dp))
-            for (i in 0..4) {
+            var i = 0;
+            var taskCounter = 0;
+            while (taskCounter < 5) {
                 if (tasksList.size <= i) return;
 
-                val task = tasksList[i]
+                val task = tasksList[i];
+                val taskDate = Date(task.deadline * 1000);
+
+                i++;
+                if (taskDate < today) continue;
+                taskCounter++;
+
                 Card(
                     modifier = Modifier
                         .padding(1.dp)
@@ -152,7 +163,7 @@ fun MainPageCalendarComponent(tasksList: List<Task>) {
                     ) {
                         Text(text = task.title, style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = "Deadline: ${SimpleDateFormat("yyyy/MM/dd").format(Date(task.deadline * 1000))}", style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
+                        Text(text = "Deadline: ${SimpleDateFormat("yyyy-MM-dd").format(Date(task.deadline * 1000))}", style = MaterialTheme.typography.body1, color = m3.colorScheme.onSecondaryContainer)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
