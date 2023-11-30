@@ -34,6 +34,7 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktor_version")
     implementation("org.slf4j:slf4j-nop:2.0.9")
     implementation("org.jetbrains.compose.material3:material3-desktop:1.5.11")
+    implementation("io.ktor:ktor-client-logging-jvm:2.3.5")
 }
 
 compose.desktop {
