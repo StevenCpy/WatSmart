@@ -29,9 +29,7 @@ fun Application.module() {
     install(RequestValidation) {
         // validate registration input
         validate<UserRegistration> { user ->
-            if (user.password.length < 6)
-                ValidationResult.Invalid("The password should be more than 6 characters in length.")
-            else if (user.username.trim().isEmpty()) {
+            if (user.username.trim().isEmpty()) {
                 ValidationResult.Invalid("The username cannot be empty.")
             }
             else ValidationResult.Valid

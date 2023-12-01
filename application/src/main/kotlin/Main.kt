@@ -105,14 +105,18 @@ fun App() {
     fun onLogin(username: String, password: String) {
         runBlocking {
             launch {
-                val response: UserLoginRegistrationResponse = client.post("http://localhost:8080/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody(UserLogin(username, password))
-                }.body()
-                if (response.success) {
-                    userState = userState.copy(currentUser = username, isLoggedIn = true)
-                } else {
-                    userError = response.error
+                try {
+                    val response: UserLoginRegistrationResponse = client.post("http://localhost:8080/login") {
+                        contentType(ContentType.Application.Json)
+                        setBody(UserLogin(username, password))
+                    }.body()
+                    if (response.success) {
+                        userState = userState.copy(currentUser = username, isLoggedIn = true)
+                    } else {
+                        userError = response.error
+                    }
+                } catch (e: Exception) {
+                    userError = e.message
                 }
             }
         }
@@ -121,15 +125,19 @@ fun App() {
     fun onRegister(username: String, name: String, password: String) {
         runBlocking {
             launch {
-                val response: UserLoginRegistrationResponse = client.post("http://localhost:8080/register") {
-                    contentType(ContentType.Application.Json)
-                    setBody(UserRegistration(username, name, password))
-                }.body()
-                if (response.success) {
-                    userSuccess = "Successful registration. Please log in."
-                    userError = null
-                } else {
-                    userError = response.error
+                try {
+                    val response: UserLoginRegistrationResponse = client.post("http://localhost:8080/register") {
+                        contentType(ContentType.Application.Json)
+                        setBody(UserRegistration(username, name, password))
+                    }.body()
+                    if (response.success) {
+                        userSuccess = "Successful registration. Please log in."
+                        userError = null
+                    } else {
+                        userError = response.error
+                    }
+                } catch (e: Exception) {
+                    userError = e.message
                 }
             }
         }
