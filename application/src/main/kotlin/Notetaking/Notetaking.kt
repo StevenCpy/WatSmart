@@ -3,8 +3,6 @@ package Notetaking
 import Note
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,16 +58,17 @@ fun noteTaking(userState: UserState) {
         dialogAddNewNote(userState, openDialog, notesList)
     }
 
-    Column(modifier = Modifier.fillMaxSize() then Modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier.fillMaxSize() then Modifier) {
         Row(modifier = Modifier.height(50.dp).fillMaxWidth().background(color = MaterialTheme.colorScheme.primaryContainer)) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxHeight().width(200.dp)) {
                 Text("Notes", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
             Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.fillMaxSize().padding(horizontal=10.dp)) {
                 Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xff3C9012)),
                     onClick = { openDialog.value = true },)
                 {
-                    Text("+ New Note")
+                    Text("+ New Note", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
