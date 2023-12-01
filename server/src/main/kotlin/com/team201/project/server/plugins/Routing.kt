@@ -34,6 +34,15 @@ fun Application.configureRouting() {
         // endpoint for user registration
         post("/register") {
             val userBody = call.receive<UserRegistration>()
+            if (userBody.password.length < 6) {
+                call.respond(
+                    HttpStatusCode.BadRequest,
+                    UserLoginRegistrationResponse(
+                        false,
+                        "The password should be more than 6 characters in length."
+                    )
+                )
+            }
             val newUser = UserRegistration(
                 username = userBody.username,
                 name = userBody.name,

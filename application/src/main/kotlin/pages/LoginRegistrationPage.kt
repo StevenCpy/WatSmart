@@ -81,9 +81,9 @@ fun loginRegistration(
         StatusText(userSuccess, userError)
         Button(
             enabled = (isLogin && username.trim()
-                .isNotEmpty() && password.length >= 6) || (!isLogin && username.trim()
-                .isNotEmpty() && password.length >= 6 && passwordConfirmation.length >= 6 && password == passwordConfirmation && name.trim()
-                .isNotEmpty()),
+                .isNotEmpty() && password.isNotEmpty()) || (!isLogin && username.trim()
+                .isNotEmpty() && password.isNotEmpty() && passwordConfirmation.isNotEmpty() &&
+                    password == passwordConfirmation && name.trim().isNotEmpty()),
             onClick = {
                 if (isLogin) {
                     onLogin(username, password)
