@@ -64,7 +64,6 @@ class ApplicationTest {
             accept(ContentType.Application.Json)
             setBody(UserRegistration("test username", "test", "123"))
         }
-        println(response.bodyAsText())
         assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("The password should be more than 6 characters in length."))
     }
