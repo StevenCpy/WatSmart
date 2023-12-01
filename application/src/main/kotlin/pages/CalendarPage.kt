@@ -469,41 +469,51 @@ class CalendarPage : Page() {
                     CalendarItem(startDate, day, tasksList, openCreateUpdateDialog, selectedTask)
                 }
             }
-            OutlinedButton(
-                shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    backgroundColor = m3.colorScheme.primaryContainer,
-                    contentColor = m3.colorScheme.onPrimaryContainer
-                ),
-                onClick = {
-                    startDate.value = startDate.value.minusWeeks(1)
-                },
+            Column(
+                modifier = Modifier.fillMaxHeight()
             ) {
-                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Previous", modifier = Modifier.size(25.dp))
-            }
-            OutlinedButton(
-                shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    backgroundColor = m3.colorScheme.primaryContainer,
-                    contentColor = m3.colorScheme.onPrimaryContainer
-                ),
-                onClick = {
-                    startDate.value = startDate.value.plusWeeks(1)
-                },
-            ) {
-                Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Next", modifier = Modifier.size(25.dp))
-            }
-            OutlinedButton(
-                modifier = Modifier.size(65.dp).align(Alignment.Bottom),
-                onClick = { openCreateUpdateDialog.value = true },
-                shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    backgroundColor = m3.colorScheme.primaryContainer,
-                    contentColor = m3.colorScheme.onPrimaryContainer
-                ),
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(25.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedButton(
+                    shape = CircleShape,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        backgroundColor = m3.colorScheme.primaryContainer,
+                        contentColor = m3.colorScheme.onPrimaryContainer
+                    ),
+                    onClick = {
+                        startDate.value = startDate.value.minusWeeks(1)
+                    },
+                ) {
+                    Icon(
+                        Icons.Default.KeyboardArrowLeft,
+                        contentDescription = "Previous",
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
+                OutlinedButton(
+                    shape = CircleShape,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        backgroundColor = m3.colorScheme.primaryContainer,
+                        contentColor = m3.colorScheme.onPrimaryContainer
+                    ),
+                    onClick = {
+                        startDate.value = startDate.value.plusWeeks(1)
+                    },
+                ) {
+                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Next", modifier = Modifier.size(25.dp))
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                OutlinedButton(
+                    modifier = Modifier.size(65.dp),
+                    onClick = { openCreateUpdateDialog.value = true },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        backgroundColor = m3.colorScheme.primaryContainer,
+                        contentColor = m3.colorScheme.onPrimaryContainer
+                    ),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(25.dp))
+                }
             }
         }
     }
