@@ -152,6 +152,8 @@ fun App() {
         return
     }
 
+    userError = null;
+
     AppTheme(darkMode.value) {
         Box(modifier = Modifier.fillMaxHeight().background(color = MaterialTheme.colorScheme.background)) {
             Column(modifier = Modifier.padding(20.dp)) {
