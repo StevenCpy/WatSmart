@@ -178,7 +178,8 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         state = WindowState(height = 750.dp),
         title = "WatSmart for UWaterloo Students",
-        icon = painterResource("note-taking icon.png")
+        icon = painterResource("note-taking icon.png"),
+        resizable = false
     ) {
         App()
     }
