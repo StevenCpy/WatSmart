@@ -17,7 +17,7 @@ import kotlinx.coroutines.runBlocking
 // dialog opens if openDeleteConfirmDialog is true
 @Composable
 fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolean>,
-                        openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
+                        openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>, updateUI: MutableState<Boolean>) {
     var text by remember { mutableStateOf ("") }
     var confirmEnabled by remember { mutableStateOf (false) }
     val openDeleteNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
@@ -59,6 +59,7 @@ fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolea
                                 openDeleteConfirmDialog.value = false
                                 openSaveDialog.value = false
                                 confirmEnabled = false
+                                updateUI.value = !updateUI.value    // recompose Notes page after delete note
                             } catch (ex : Exception) {
                                 openDeleteNoteErrorDialog.value = true
                             }

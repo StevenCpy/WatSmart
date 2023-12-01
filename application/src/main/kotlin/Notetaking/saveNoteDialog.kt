@@ -29,7 +29,7 @@ import UserState
 import androidx.compose.foundation.text.BasicTextField
 
 @Composable
-fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
+fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>, updateUI: MutableState<Boolean>) {
     var title by rememberSaveable{ mutableStateOf(note.title) }
     var text by rememberSaveable{ mutableStateOf(note.content) }
     var saveEnabled by rememberSaveable{ mutableStateOf(false) }
@@ -78,7 +78,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                 val openDeleteConfirmDialog = remember { mutableStateOf(false) }
 
                 if (openDeleteConfirmDialog.value) {
-                    deleteConfirmDialog(note, openDeleteConfirmDialog, openSaveDialog, notesList)
+                    deleteConfirmDialog(note, openDeleteConfirmDialog, openSaveDialog, notesList, updateUI)
                 }
 
                 Button(
@@ -103,6 +103,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                                     }.body()
                                     saveEnabled = false
                                     openSaveDialog.value = false
+                                    updateUI.value = !updateUI.value    // recompose Notes page after updating note
                                 } catch (ex : Exception) {
                                     openSaveNoteErrorDialog.value = true
                                 }
