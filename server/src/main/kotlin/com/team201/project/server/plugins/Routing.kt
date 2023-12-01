@@ -42,6 +42,7 @@ fun Application.configureRouting() {
                         "The password should be more than 6 characters in length."
                     )
                 )
+                return@post
             }
             val newUser = UserRegistration(
                 username = userBody.username,
@@ -230,6 +231,17 @@ fun Application.configureRouting() {
         // create new task
         post("/tasks") {
             val taskBody = call.receive<TaskClient>()
+            if (taskBody.deadline < System.currentTimeMillis() / 1000) {
+                call.respond(
+                    HttpStatusCode.BadRequest,
+                    TaskResponse(
+                        null,
+                        false,
+                        "The task deadline cannot be in the past."
+                    )
+                )
+                return@post
+            }
             val newTask = Task(
                 id = ObjectId().toHexString(),
                 username = taskBody.username,

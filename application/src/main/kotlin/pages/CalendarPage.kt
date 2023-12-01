@@ -13,6 +13,8 @@ import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,20 +115,23 @@ fun deleteTask(
 
 @Composable
 fun CalendarItem(
-    today: LocalDate,
+    startDate: MutableState<LocalDate>,
     day: String,
     tasksList: MutableList<Task>,
     openCreateUpdateDialog: MutableState<Boolean>,
     selectedTask: MutableState<Task?>
 ) {
-    val curStartOfWeek: LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val curStartOfWeek: LocalDate = startDate.value.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val curDate = curStartOfWeek.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(daysOfWeek.indexOf(day) + 1)))
     Row(
         modifier = Modifier.padding(bottom = 10.dp, top = 10.dp)
     ) {
         Text(
             "$day\n$curDate",
-            color = if (today.dayOfWeek.value == daysOfWeek.indexOf(day) + 1) MaterialTheme.colorScheme.error
+            color = if (startDate.value.dayOfWeek.value == daysOfWeek.indexOf(day) + 1 && startDate.value.isEqual(
+                    LocalDate.now()
+                )
+            ) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onSurface,
 
             modifier = Modifier.padding(end = 5.dp).width(100.dp)
@@ -166,8 +171,17 @@ fun TaskItem(task: Task, openCreateUpdateDialog: MutableState<Boolean>, selected
                 modifier = Modifier.weight(1f)
             )
             if (task.isFinished) {
-                Text(text = "Completed", color = m3.colorScheme.onTertiaryContainer, modifier = Modifier.padding(end = 5.dp))
-                Icon(Icons.Default.Check, contentDescription = "Checkmark", modifier = Modifier.size(16.dp), tint = m3.colorScheme.onTertiaryContainer)
+                Text(
+                    text = "Completed",
+                    color = m3.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(end = 5.dp)
+                )
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = "Checkmark",
+                    modifier = Modifier.size(16.dp),
+                    tint = m3.colorScheme.onTertiaryContainer
+                )
             }
         }
     }
@@ -223,7 +237,7 @@ fun StatusDialog(openStatusDialog: MutableState<Boolean>, statusMessage: Mutable
 @Composable
 fun CreateUpdateTaskDialog(
     openCreateUpdateDialog: MutableState<Boolean>,
-    today: LocalDate,
+    startDate: MutableState<LocalDate>,
     onCreateTask: (String, String, Long) -> Unit,
     onUpdateTask: (String, String, String, Long, Boolean) -> Unit,
     onDeleteTask: (String) -> Unit,
@@ -238,7 +252,7 @@ fun CreateUpdateTaskDialog(
     val selectedDate = remember {
         mutableStateOf(
             if (updateMode) Instant.ofEpochSecond(selectedTask.value?.deadline!!).atZone(ZoneOffset.of("-05:00"))
-                .toLocalDate() else today
+                .toLocalDate() else startDate.value
         )
     }
 
@@ -246,22 +260,29 @@ fun CreateUpdateTaskDialog(
 
     val unixTime = selectedDate.value.atTime(23, 59).toEpochSecond(ZoneOffset.of("-05:00"))
 
-    val monthOfDates = mutableListOf(today)
+    val monthOfDates = mutableListOf(startDate.value)
     for (date in 1..30) {
-        monthOfDates.add(today.plusDays(date.toLong()))
+        monthOfDates.add(startDate.value.plusDays(date.toLong()))
     }
     AlertDialog(
         onDismissRequest = {
             openCreateUpdateDialog.value = false
             selectedTask.value = null
         },
-        title = { Text(if (updateMode) "Update task" else "Create task", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = m3.colorScheme.onBackground) },
+        title = {
+            Text(
+                if (updateMode) "Update task" else "Create task",
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = m3.colorScheme.onBackground
+            )
+        },
         text = {
             Spacer(modifier = Modifier.height(20.dp))
             Row(
                 modifier = Modifier.padding(top = 75.dp)
             ) {
-                Column (modifier = Modifier.padding(end = 20.dp)) {
+                Column(modifier = Modifier.padding(end = 20.dp)) {
                     TextField(
                         label = {
                             Text("Task name", color = m3.colorScheme.onBackground)
@@ -308,12 +329,20 @@ fun CreateUpdateTaskDialog(
                     OutlinedButton(
                         onClick = { expandedDropdown.value = true },
                         modifier = Modifier.padding(bottom = 10.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(backgroundColor = m3.colorScheme.primaryContainer, contentColor = m3.colorScheme.onPrimaryContainer),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            backgroundColor = m3.colorScheme.primaryContainer,
+                            contentColor = m3.colorScheme.onPrimaryContainer
+                        ),
                     ) {
                         // TODO: a clearer message for both create/update task
                         Text("Select deadline date")
                     }
-                    Text(selectedDate.value.toString(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = m3.colorScheme.onBackground)
+                    Text(
+                        selectedDate.value.toString(),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = m3.colorScheme.onBackground
+                    )
                     DateDropdown(monthOfDates, expandedDropdown, selectedDate)
                 }
             }
@@ -369,10 +398,10 @@ fun CreateUpdateTaskDialog(
 class CalendarPage : Page() {
     override val pageName = "Weekly Calendar"
 
-    private val today: LocalDate = LocalDate.now()
-
     @Composable
     override fun display(userState: UserState) {
+        val startDate: MutableState<LocalDate> = remember { mutableStateOf(LocalDate.now()) }
+
         val openCreateUpdateDialog = remember { mutableStateOf(false) }
         val openStatusDialog = remember { mutableStateOf(false) }
         val statusMessage = remember { mutableStateOf("") }
@@ -419,7 +448,7 @@ class CalendarPage : Page() {
         if (openCreateUpdateDialog.value) {
             CreateUpdateTaskDialog(
                 openCreateUpdateDialog,
-                today,
+                startDate,
                 ::onCreateTask,
                 ::onUpdateTask,
                 ::onDeleteTask,
@@ -433,18 +462,45 @@ class CalendarPage : Page() {
 
         Row(verticalAlignment = Alignment.Top) {
             Column(
-                modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()).padding(end = 25.dp),
+                modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState())
+                    .padding(end = 25.dp),
             ) {
                 for (day in daysOfWeek) {
-                    CalendarItem(today, day, tasksList, openCreateUpdateDialog, selectedTask)
+                    CalendarItem(startDate, day, tasksList, openCreateUpdateDialog, selectedTask)
                 }
             }
-
             OutlinedButton(
-                modifier= Modifier.size(65.dp).align(Alignment.Bottom),
+                shape = CircleShape,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer,
+                    contentColor = m3.colorScheme.onPrimaryContainer
+                ),
+                onClick = {
+                    startDate.value = startDate.value.minusWeeks(1)
+                },
+            ) {
+                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Previous", modifier = Modifier.size(25.dp))
+            }
+            OutlinedButton(
+                shape = CircleShape,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer,
+                    contentColor = m3.colorScheme.onPrimaryContainer
+                ),
+                onClick = {
+                    startDate.value = startDate.value.plusWeeks(1)
+                },
+            ) {
+                Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Next", modifier = Modifier.size(25.dp))
+            }
+            OutlinedButton(
+                modifier = Modifier.size(65.dp).align(Alignment.Bottom),
                 onClick = { openCreateUpdateDialog.value = true },
                 shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(backgroundColor = m3.colorScheme.primaryContainer, contentColor = m3.colorScheme.onPrimaryContainer),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer,
+                    contentColor = m3.colorScheme.onPrimaryContainer
+                ),
                 contentPadding = PaddingValues(0.dp),
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(25.dp))
