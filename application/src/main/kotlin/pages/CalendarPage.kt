@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import java.time.*
 import java.time.temporal.TemporalAdjusters
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -256,8 +257,9 @@ fun CreateUpdateTaskDialog(
         },
         title = { Text(if (updateMode) "Update task" else "Create task", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = m3.colorScheme.onBackground) },
         text = {
+            Spacer(modifier = Modifier.height(20.dp))
             Row(
-                modifier = Modifier.padding(top = 30.dp)
+                modifier = Modifier.padding(top = 75.dp)
             ) {
                 Column (modifier = Modifier.padding(end = 20.dp)) {
                     TextField(
@@ -319,7 +321,8 @@ fun CreateUpdateTaskDialog(
         confirmButton = {
             Button(
                 colors = ButtonDefaults.buttonColors(
-                    backgroundColor = m3.colorScheme.primaryContainer
+                    backgroundColor = m3.colorScheme.primaryContainer,
+                    disabledBackgroundColor = Color.Gray
                 ),
                 enabled = title.trim().isNotEmpty() && description.trim().isNotEmpty(),
                 onClick = {

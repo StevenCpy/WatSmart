@@ -4,15 +4,24 @@ import Note
 import NoteClient
 import NoteResponse
 import UserState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import client
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import pages.m3
 
 // createNewNote creates a new Note object and returns it.  It also saves it to MongoDB
 fun createNewNote(userState: UserState, title: String) : Pair<String, Note> {
@@ -51,19 +60,24 @@ fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, no
 
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("Create note") },
+        title = {Text("Create note", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = m3.colorScheme.onBackground)},
         text = {
             TextField(
                 value = title,
-                placeholder = { Text("Enter title of new note") },
-                label = { Text("Title") },
+                placeholder = { Text("Enter title of new note", color = m3.colorScheme.onBackground) },
+                label = { Text("Title", color = m3.colorScheme.onBackground) },
                 onValueChange = {
                     title = if (it.length <= TITLE_MAX_LENGTH) it else title
-                }
+                },
+                colors = TextFieldDefaults.textFieldColors(textColor = m3.colorScheme.onBackground)
             )
         },
         confirmButton = {
             Button(
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer,
+                    disabledBackgroundColor = Color.Gray
+                ),
                 enabled = title.trim().isNotEmpty(),
                 onClick = {
                     val (status, newNote) = createNewNote(userState, title)
@@ -74,14 +88,18 @@ fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, no
                     }
                     openDialog.value = false
                 }) {
-                Text("Create note")
+                Text("Create note", color = m3.colorScheme.onPrimaryContainer)
             }
         },
         dismissButton = {
             Button(
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer
+                ),
                 onClick = { openDialog.value = false }) {
-                Text("Cancel")
+                Text("Cancel", color = m3.colorScheme.onPrimaryContainer)
             }
-        }
+        },
+        backgroundColor = m3.colorScheme.background,
     )
 }
