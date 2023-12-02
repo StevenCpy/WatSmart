@@ -1,7 +1,6 @@
 package Notetaking
 
 import Note
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -9,10 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import client
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -20,10 +16,12 @@ import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import UserState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.Icon
+import androidx.compose.material.OutlinedButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import pages.m3
 
 const val TITLE_MAX_LENGTH = 30
 
@@ -58,22 +56,25 @@ fun noteTaking(userState: UserState) {
         dialogAddNewNote(userState, openDialog, notesList)
     }
 
-    Column(modifier = Modifier.fillMaxSize() then Modifier) {
-        Row(modifier = Modifier.height(50.dp).fillMaxWidth().background(color = MaterialTheme.colorScheme.primaryContainer)) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxHeight().width(200.dp)) {
-                Text("Notes", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            }
-            Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.fillMaxSize().padding(horizontal=10.dp)) {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xff3C9012)),
-                    onClick = { openDialog.value = true },)
-                {
-                    Text("+ New Note", color = MaterialTheme.colorScheme.primary)
-                }
+    Row(verticalAlignment = Alignment.Top) {
+        Column(
+            modifier = Modifier.fillMaxHeight().weight(1f).padding(end = 20.dp, top = 10.dp),
+        ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                displayNotes(userState, notesList)
             }
         }
-        Row(modifier = Modifier.fillMaxSize()) {
-            displayNotes(userState, notesList)
+        OutlinedButton(
+            modifier = Modifier.size(65.dp).align(Alignment.Bottom),
+            onClick = { openDialog.value = true },
+            shape = CircleShape,
+            colors = androidx.compose.material.ButtonDefaults.outlinedButtonColors(
+                backgroundColor = m3.colorScheme.primaryContainer,
+                contentColor = m3.colorScheme.onPrimaryContainer
+            ),
+            contentPadding = PaddingValues(0.dp),
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(25.dp))
         }
     }
 }
