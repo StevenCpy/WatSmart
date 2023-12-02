@@ -7,12 +7,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import client
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import pages.m3
 
 // dialog opens if openDeleteConfirmDialog is true
 @Composable
@@ -33,14 +35,15 @@ fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolea
 
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("Permanently delete '${note.title}'?") },
+        title = { Text("Permanently delete '${note.title}'?", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = m3.colorScheme.onBackground) },
         text = {
             TextField(
                 value = text,
-                placeholder = { Text("Type DELETE and press Confirm") },
+                placeholder = { Text("Type DELETE and press Confirm", color = m3.colorScheme.onBackground) },
                 onValueChange = {
                     text = it
-                }
+                },
+                colors = TextFieldDefaults.textFieldColors(textColor = m3.colorScheme.onBackground)
             )
         },
         confirmButton = {
@@ -66,18 +69,25 @@ fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolea
                         }
                     }
                 },
-                colors = ButtonDefaults.buttonColors(backgroundColor = Color.Red),
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer,
+                    disabledBackgroundColor = Color.Gray
+                ),
                 enabled = confirmEnabled
             ) {
-                Text("Confirm", fontWeight = FontWeight.Bold)
+                Text("Confirm", color = m3.colorScheme.onPrimaryContainer)
             }
         },
         dismissButton = {
             Button(
                 onClick = { openDeleteConfirmDialog.value = false },
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = m3.colorScheme.primaryContainer
+                ),
             ) {
-                Text("Cancel", fontWeight = FontWeight.Bold)
+                Text("Cancel", color = m3.colorScheme.onPrimaryContainer)
             }
-        }
+        },
+        backgroundColor = m3.colorScheme.background,
     )
 }

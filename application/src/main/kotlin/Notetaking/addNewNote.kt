@@ -53,7 +53,7 @@ fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, no
     var title by rememberSaveable { mutableStateOf("") }
     val openAddNewNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
 
-    val errorMessage = "Note could not be added.  Try again."
+    val errorMessage = "Note could not be added. Try again."
     if (openAddNewNoteErrorDialog.value) {
         errorDialog(openAddNewNoteErrorDialog, errorMessage)
     }

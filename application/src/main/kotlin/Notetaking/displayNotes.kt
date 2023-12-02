@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 fun displayNotes(userState: UserState, notesList: MutableList<Note>) {
@@ -27,7 +28,7 @@ fun displayNotes(userState: UserState, notesList: MutableList<Note>) {
     updateUI.value
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 128.dp),
+        columns = GridCells.Adaptive(minSize = 256.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         items(notesList) { note ->
@@ -47,23 +48,27 @@ fun displayNotes(userState: UserState, notesList: MutableList<Note>) {
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.Bottom
                 ) {
-                    Icon(
-                        painter = painterResource("document.png"),
-                        contentDescription = "Note Icon",
-                        modifier = Modifier
-                            .size(60.dp)
-                            .align(Alignment.CenterHorizontally)
-                    )
-                    Spacer(Modifier.weight(1f, fill = false))
+                    Row {
+                        Icon(
+                            painter = painterResource("document.png"),
+                            contentDescription = "Note Icon",
+                            modifier = Modifier
+                                .size(30.dp)
+                        )
+                        Text(
+                            text = note.title,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(start = 10.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     Text(
-                        text = note.title,
+                        text = note.content,
                         fontSize = 16.sp,
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .width(100.dp)
-                            .padding(horizontal = 8.dp),
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

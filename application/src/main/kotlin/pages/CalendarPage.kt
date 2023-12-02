@@ -4,6 +4,7 @@ import Task
 import TaskClient
 import TaskResponse
 import UserState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -217,20 +218,23 @@ fun StatusDialog(openStatusDialog: MutableState<Boolean>, statusMessage: Mutable
         onDismissRequest = {
             openStatusDialog.value = false
         },
-        title = { Text("Status") },
+        title = { Text("Status", color = m3.colorScheme.onBackground) },
         text = {
             Column {
-                Text(statusMessage.value)
+                Text(statusMessage.value, color = m3.colorScheme.onBackground)
             }
         },
         confirmButton = {
             Button(
                 onClick = {
                     openStatusDialog.value = false
-                }) {
-                Text("OK")
+                },
+                colors = ButtonDefaults.buttonColors(backgroundColor = m3.colorScheme.primaryContainer),
+            ) {
+                Text("OK", color = m3.colorScheme.onPrimaryContainer)
             }
-        }
+        },
+        backgroundColor = m3.colorScheme.background
     )
 }
 
