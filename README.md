@@ -8,17 +8,7 @@ Victor Yun (vyun), Kwan Yoon (k9yoon), Steven Chung (schungpi), Sally Hong (y88h
 
 [Team 201 Project Proposal](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Project-Proposal)
 
-## Software Releases
-
-[Sprint 1 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-1-Release-Note-(Version-1.0.0))
-
-[Sprint 2 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-2-Release-Note-(Version-1.0.1))
-
-[Sprint 3 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-3-Release-Note-(Version-1.0.2))
-
-[Sprint 4 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-4-Release-Note-(Version-1.0.3))
-
-## Instructions
+## Installation Details
 
 Our application includes a client (frontend) and a server (backend). Please follow the steps below to run our application:
 
@@ -31,6 +21,18 @@ Our application includes a client (frontend) and a server (backend). Please foll
 1. Run the installer found [here]()
 2. Follow the instructions until the application is installed
 3. Open the application, you should see a login/registration page.
+
+### Software Releases
+
+[Sprint 1 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-1-Release-Note-(Version-1.0.0))
+
+[Sprint 2 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-2-Release-Note-(Version-1.0.1))
+
+[Sprint 3 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-3-Release-Note-(Version-1.0.2))
+
+[Sprint 4 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-4-Release-Note-(Version-1.0.3))
+
+[Latest Release](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
 
 ## Requirements
 
