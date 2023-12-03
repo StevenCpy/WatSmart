@@ -145,6 +145,8 @@ fun App() {
 
     fun onLogout() {
         userState = userState.copy(currentUser = "", isLoggedIn = false)
+        userSuccess = null
+        userError = null
     }
 
     if (!userState.isLoggedIn) {
