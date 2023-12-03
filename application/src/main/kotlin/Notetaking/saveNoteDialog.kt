@@ -5,8 +5,6 @@ import NoteClient
 import NoteResponse
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.*
 import androidx.compose.runtime.*
@@ -26,11 +24,11 @@ import io.ktor.http.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import UserState
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import pages.m3
 
 @Composable
-fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>, updateUI: MutableState<Boolean>) {
+fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableState<Boolean>, notesList: SnapshotStateList<Note>) {
     var title by rememberSaveable{ mutableStateOf(note.title) }
     var text by rememberSaveable{ mutableStateOf(note.content) }
     var saveEnabled by rememberSaveable{ mutableStateOf(false) }
@@ -55,8 +53,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                 placeholder = { Text("Enter title", color = m3.colorScheme.onBackground) },
                 onValueChange = {
                     title = if (it.length <= TITLE_MAX_LENGTH) it else title
-                    saveEnabled =
-                        (title != note.title) or (text != note.content)  // Save button only active if title or content changes
+                    saveEnabled = ((title != note.title) or (text != note.content)) and title.isNotEmpty()  // Save button only active if title or content changes
                 },
                 colors = TextFieldDefaults.textFieldColors(textColor = m3.colorScheme.onBackground)
             )
@@ -66,8 +63,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                     value = text,
                     onValueChange = {
                         text = it
-                        saveEnabled =
-                            (title != note.title) or (text != note.content)   // Save button only active if title or content changes
+                        saveEnabled = ((title != note.title) or (text != note.content)) and title.isNotEmpty()  // Save button only active if title or content changes
                     },
                     modifier = Modifier.fillMaxSize(),
                     textStyle = TextStyle(fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
@@ -78,7 +74,7 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
                 val openDeleteConfirmDialog = remember { mutableStateOf(false) }
 
                 if (openDeleteConfirmDialog.value) {
-                    deleteConfirmDialog(note, openDeleteConfirmDialog, openSaveDialog, notesList, updateUI)
+                    deleteConfirmDialog(note, openDeleteConfirmDialog, openSaveDialog, notesList)
                 }
 
                 Button(
@@ -98,19 +94,21 @@ fun saveNoteDialog(userState: UserState, note: Note, openSaveDialog: MutableStat
 
                 Button(
                     onClick = {
-                        note.title = title
-                        note.content = text
                         runBlocking {
                             launch {
                                 try {
+                                    // send request to server to update note in database
                                     val response: NoteResponse = client.put("http://localhost:8080/notes/${note.id}") {
                                         contentType(ContentType.Application.Json)
-                                        setBody(NoteClient(userState.currentUser, note.title, note.content))
+                                        setBody(NoteClient(userState.currentUser, title, text))
                                     }.body()
+                                    // save note on frontend only if it has successfully been updated in database
+                                    note.title = title
+                                    note.content = text
+
                                     saveEnabled = false
                                     openSaveDialog.value = false
-                                    updateUI.value = !updateUI.value    // recompose Notes page after updating note
-                                } catch (ex : Exception) {
+                                } catch(ex: Exception) {
                                     openSaveNoteErrorDialog.value = true
                                 }
                             }
