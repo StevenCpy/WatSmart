@@ -41,6 +41,7 @@ Our application includes a client (frontend) and a server (backend). Please foll
 [Requirements](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Requirements)
 
 ## Architecture & Design
+[Architecture & Design](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Architecture-&-Design)
 
 ## Reflection on Practices
 [Discussion](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Discussion)
