@@ -4,16 +4,12 @@ import Note
 import NoteClient
 import NoteResponse
 import UserState
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import client
 import io.ktor.client.call.*
@@ -27,10 +23,11 @@ import pages.m3
 fun createNewNote(userState: UserState, title: String) : Pair<String, Note> {
     val newNote = Note(id="", userState.currentUser, title, content="")
     var status = ""
-    // save note to csv
+
     runBlocking {
         launch {
             try {
+                // send request to server to create empty note in database
                 val response: NoteResponse = client.post("http://localhost:8080/notes") {
                     contentType(ContentType.Application.Json)
                     setBody(NoteClient(userState.currentUser, newNote.title, newNote.content))
@@ -38,7 +35,7 @@ fun createNewNote(userState: UserState, title: String) : Pair<String, Note> {
                 newNote.id = response.noteId.toString()
                 status = "SUCCESS"
 
-            } catch (ex : Exception) {
+            } catch(ex: Exception) {
                 status = "FAIL"
             }
         }
@@ -49,7 +46,7 @@ fun createNewNote(userState: UserState, title: String) : Pair<String, Note> {
 // dialog opens if openDialog is true
 // creates a new Note object using createNewNote, then adds it to the list of notes
 @Composable
-fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, notesList: MutableList<Note>) {
+fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, notesList: SnapshotStateList<Note>) {
     var title by rememberSaveable { mutableStateOf("") }
     val openAddNewNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
 
@@ -81,6 +78,7 @@ fun dialogAddNewNote(userState: UserState, openDialog: MutableState<Boolean>, no
                 enabled = title.trim().isNotEmpty(),
                 onClick = {
                     val (status, newNote) = createNewNote(userState, title)
+                    // add new note on frontend only if it has successfully been created in database
                     if (status == "SUCCESS") {
                         notesList.add(newNote)
                     } else {

@@ -2,9 +2,6 @@ package Notetaking
 
 import Note
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +18,7 @@ import androidx.compose.material.Icon
 import androidx.compose.material.OutlinedButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.runtime.*
 import pages.m3
 
 const val TITLE_MAX_LENGTH = 30
@@ -28,7 +26,7 @@ const val TITLE_MAX_LENGTH = 30
 @Composable
 fun noteTaking(userState: UserState) {
     val openDialog = remember { mutableStateOf(false) }
-    var notesList = mutableListOf<Note>()
+    var server_notesList = listOf<Note>()
     val openGetListNotesErrorDialog = rememberSaveable { mutableStateOf(false) }
 
     val errorMessage = "Could not get saved notes from server."
@@ -39,7 +37,7 @@ fun noteTaking(userState: UserState) {
     runBlocking {
         launch {
             try {
-                notesList = client.get("http://localhost:8080/notes") {
+                server_notesList = client.get("http://localhost:8080/notes") {
                     url {
                         parameters.append("username", userState.currentUser)
                     }
@@ -47,10 +45,12 @@ fun noteTaking(userState: UserState) {
                 }.body()
             } catch (ex: Exception) {
                 openGetListNotesErrorDialog.value = true
-                notesList = mutableListOf()
+                server_notesList = listOf()
             }
         }
     }
+
+    val notesList = remember { server_notesList.toMutableStateList() }
 
     if (openDialog.value) {
         dialogAddNewNote(userState, openDialog, notesList)

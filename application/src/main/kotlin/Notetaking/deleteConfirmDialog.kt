@@ -5,6 +5,7 @@ import NoteResponse
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -19,7 +20,7 @@ import pages.m3
 // dialog opens if openDeleteConfirmDialog is true
 @Composable
 fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolean>,
-                        openSaveDialog: MutableState<Boolean>, notesList: MutableList<Note>, updateUI: MutableState<Boolean>) {
+                        openSaveDialog: MutableState<Boolean>, notesList: SnapshotStateList<Note>) {
     var text by remember { mutableStateOf ("") }
     var confirmEnabled by remember { mutableStateOf (false) }
     val openDeleteNoteErrorDialog = rememberSaveable { mutableStateOf(false) }
@@ -49,21 +50,20 @@ fun deleteConfirmDialog(note: Note, openDeleteConfirmDialog: MutableState<Boolea
         confirmButton = {
             Button(
                 onClick = {
-                    // send request to delete note from database
                     runBlocking {
                         launch {
                             try {
+                                // send request to server to delete note from database
                                 val response: NoteResponse = client.delete("http://localhost:8080/notes/${note.id}") {
                                     contentType(ContentType.Application.Json)
                                 }.body()
-                                // delete Note from notesList
+                                // delete note on frontend only if it has been successfully deleted from database
                                 notesList.removeAll { it.id == note.id }
 
                                 openDeleteConfirmDialog.value = false
                                 openSaveDialog.value = false
                                 confirmEnabled = false
-                                updateUI.value = !updateUI.value    // recompose Notes page after delete note
-                            } catch (ex : Exception) {
+                            } catch(ex: Exception) {
                                 openDeleteNoteErrorDialog.value = true
                             }
                         }
