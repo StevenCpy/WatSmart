@@ -18,9 +18,9 @@ Our application includes a client (frontend) and a server (backend). Please foll
 3. You should now see the server logs in your terminal and don't close this window
 
 ### Run the client/frontend
-1. Run the installer found [here]()
+1. Download and run the installer found [here](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
 2. Follow the instructions until the application is installed
-3. Open the application, you should see a login/registration page.
+3. Open the application and the login/registration page should be shown
 
 ### Software Releases
 
