@@ -17,3 +17,23 @@ Victor Yun (vyun), Kwan Yoon (k9yoon), Steven Chung (schungpi), Sally Hong (y88h
 [Sprint 3 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-3-Release-Note-(Version-1.0.2))
 
 [Sprint 4 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-4-Release-Note-(Version-1.0.3))
+
+## Instructions
+
+Our application includes a client (frontend) and a server (backend). Please follow the steps below to run our application:
+
+### Run the server/backend
+1. Ensure that Docker is running locally
+2. Run `docker run -p 8080:8080 team201/team201-server:latest` (Docker Hub)
+3. You should now see the server logs in your terminal and don't close this window
+
+### Run the client/frontend
+1. Run the installer found [here]()
+2. Follow the instructions until the application is installed
+3. Open the application, you should see a login/registration page.
+
+## Requirements
+
+## Architecture & Design
+
+## Reflection on Practices
