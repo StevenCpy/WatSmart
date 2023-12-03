@@ -1,4 +1,4 @@
-# CS346 Project
+# Team 201 CS346 Project - WatSmart for UWaterloo Students
 
 ## Authors
 
