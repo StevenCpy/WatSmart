@@ -13,11 +13,13 @@ Victor Yun (vyun), Kwan Yoon (k9yoon), Steven Chung (schungpi), Sally Hong (y88h
 Our application includes a client (frontend) and a server (backend). Please follow the steps below to run our application:
 
 ### Run the server/backend
+
 1. Ensure that Docker is running locally
 2. Run `docker run -p 8080:8080 team201/team201-server:latest` (Docker Hub)
 3. You should now see the server logs in your terminal and don't close this window
 
 ### Run the client/frontend
+
 1. Download and run the installer found [here](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
 2. Follow the instructions until the application is installed
 3. Open the application and the login/registration page should be shown
@@ -35,6 +37,8 @@ Our application includes a client (frontend) and a server (backend). Please foll
 [Latest Release](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
 
 ## Requirements
+
+[Requirements](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Requirements)
 
 ## Architecture & Design
 
