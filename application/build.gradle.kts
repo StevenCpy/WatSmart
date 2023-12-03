@@ -44,7 +44,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "team201-project"
-            packageVersion = "1.0.3"
+            packageVersion = "1.0.4"
         }
     }
 }
