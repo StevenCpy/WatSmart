@@ -7,7 +7,7 @@ import org.bson.codecs.pojo.annotations.BsonRepresentation
 data class TaskResponse(
     @BsonId
     @BsonRepresentation(BsonType.OBJECT_ID)
-    val taskId: String?,
+    val taskId: String? = null,
     val success: Boolean,
     val error: String? = null
 )
