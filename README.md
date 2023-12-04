@@ -20,7 +20,9 @@ Our application includes a client (frontend) and a server (backend). Please foll
 
 ### Run the client/frontend
 
-1. Download and run the installer found [here](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
+1. Download and run the installer from one of the following options:
+- [team201-project-1.0.4.dmg (Mac)](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
+- [team201-project-1.0.4.msi (Windows)](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.msi)
 2. Follow the instructions until the application is installed
 3. Open the application and the login/registration page should be shown
 
