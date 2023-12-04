@@ -4,6 +4,9 @@
 
 Victor Yun (vyun), Kwan Yoon (k9yoon), Steven Chung (schungpi), Sally Hong (y88hong)
 
+## Project Overview
+"WatSmart" is a unified application designed to simplify University of Waterloo students' lives by combining features of multiple applications into one efficient platform. It will integrate key features including journaling, scheduling, and news updates from multiple apps to support academic and personal organization.
+
 ## Project Proposal
 
 [Team 201 Project Proposal](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Project-Proposal)
@@ -21,8 +24,8 @@ Our application includes a client (frontend) and a server (backend). Please foll
 ### Run the client/frontend
 
 1. Download and run the installer from one of the following options:
-- [team201-project-1.0.4.dmg (Mac)](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
-- [team201-project-1.0.4.msi (Windows)](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.msi)
+-- [team201-project-1.0.4.dmg (Mac)](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
+-- [team201-project-1.0.4.msi (Windows)](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.msi)
 2. Follow the instructions until the application is installed
 3. Open the application and the login/registration page should be shown
 
@@ -36,7 +39,7 @@ Our application includes a client (frontend) and a server (backend). Please foll
 
 [Sprint 4 Release Note](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Sprint-4-Release-Note-(Version-1.0.3))
 
-[Latest Release](https://git.uwaterloo.ca/y88hong/team201-project/-/blob/main/release/team201-project-1.0.4.dmg?ref_type=heads)
+[Latest Release](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Latest-Release-(Version-1.0.4))
 
 ## Requirements
 
