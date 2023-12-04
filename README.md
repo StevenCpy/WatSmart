@@ -47,3 +47,6 @@ Our application includes a client (frontend) and a server (backend). Please foll
 
 ## Reflection on Practices
 [Discussion](https://git.uwaterloo.ca/y88hong/team201-project/-/wikis/Discussion)
+
+## Meeting Minutes
+[All meetings](https://git.uwaterloo.ca/y88hong/team201-project/-/tree/main/meeting-minutes?ref_type=heads)
