@@ -8,18 +8,12 @@ import Weather
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import kotlinx.coroutines.launch
@@ -27,18 +21,20 @@ import kotlinx.coroutines.runBlocking
 import client
 import io.ktor.http.*
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.ZoneOffset
 import java.util.*
 
-val m3 = androidx.compose.material3.MaterialTheme;
+val m3 = androidx.compose.material3.MaterialTheme
 
 fun fetchWeather(): Weather? {
     var weatherResponse: Weather? = null
     runBlocking {
         launch {
-            val url = "https://api.weatherapi.com/v1/current.json?key=$WEATHER_TOKEN&q=waterloo"
-            weatherResponse = client.get(url).body<Weather>()
+            weatherResponse = try {
+                val url = "https://api.weatherapi.com/v1/current.json?key=$WEATHER_TOKEN&q=waterloo"
+                client.get(url).body<Weather>()
+            } catch(ex: Exception) {
+                null
+            }
         }
     }
 
@@ -87,7 +83,7 @@ fun MainPageNewsComponent(articleList: List<NewsArticle>) {
         Column {
             Spacer(modifier = Modifier.height(40.dp))
             for (i in 0..3) {
-                val article = articleList[i];
+                val article = articleList[i]
                 Card(
                     modifier = Modifier
                         .padding(1.dp)
@@ -122,7 +118,7 @@ fun MainPageNewsComponent(articleList: List<NewsArticle>) {
 
 @Composable
 fun MainPageCalendarComponent(tasksList: List<Task>) {
-    val today: Date = Date()
+    val today = Date()
 
     Box(
         modifier = Modifier.fillMaxWidth(0.5F).fillMaxHeight().border(BorderStroke(5.dp, m3.colorScheme.background))
@@ -137,17 +133,17 @@ fun MainPageCalendarComponent(tasksList: List<Task>) {
         )
         Column {
             Spacer(modifier = Modifier.height(40.dp))
-            var i = 0;
-            var taskCounter = 0;
+            var i = 0
+            var taskCounter = 0
             while (taskCounter < 5) {
-                if (tasksList.size <= i) return;
+                if (tasksList.size <= i) return
 
-                val task = tasksList[i];
-                val taskDate = Date(task.deadline * 1000);
+                val task = tasksList[i]
+                val taskDate = Date(task.deadline * 1000)
 
-                i++;
-                if (taskDate < today) continue;
-                taskCounter++;
+                i++
+                if (taskDate < today) continue
+                taskCounter++
 
                 Card(
                     modifier = Modifier
@@ -177,7 +173,7 @@ class MainPage : Page() {
 
     private val weather = fetchWeather()
     private val newsList = fetchNews()
-    private var tasksList = listOf<Task>();
+    private var tasksList = listOf<Task>()
 
     @Composable
     override fun display(userState: UserState) {

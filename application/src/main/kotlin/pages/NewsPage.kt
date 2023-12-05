@@ -11,7 +11,6 @@ import androidx.compose.material.Button
 import androidx.compose.material.Card
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,8 +24,12 @@ fun fetchNews(): List<NewsArticle>? {
     var newsResponse: List<NewsArticle>? = null
     runBlocking {
         launch {
-            val url = "https://newsapi.org/v2/top-headlines?country=ca&apiKey=$NEWS_TOKEN"
-            newsResponse = client.get(url).body<NewsResponse>().articles
+            newsResponse = try {
+                val url = "https://newsapi.org/v2/top-headlines?country=ca&apiKey=$NEWS_TOKEN"
+                client.get(url).body<NewsResponse>().articles
+            } catch(ex: Exception) {
+                null
+            }
         }
     }
     return newsResponse

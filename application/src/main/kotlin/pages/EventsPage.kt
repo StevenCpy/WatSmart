@@ -1,12 +1,10 @@
 package pages
 
 import Event
-import EventDetails
 import UWATERLOO_TOKEN
 import UserState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -16,15 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import client
-import io.ktor.client.*
 import io.ktor.client.call.*
-import io.ktor.client.plugins.logging.*
 import io.ktor.client.request.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -42,35 +35,39 @@ fun fetchImportantEvents(): List<Event>? {
     var eventResponse: List<Event>? = null
     runBlocking {
         launch {
-            val url = "https://openapi.data.uwaterloo.ca/v3/ImportantDates"
-            val apiResponse = client.get(url) {
-                header("x-api-key", UWATERLOO_TOKEN)
+            eventResponse = try {
+                val url = "https://openapi.data.uwaterloo.ca/v3/ImportantDates"
+                val apiResponse = client.get(url) {
+                    header("x-api-key", UWATERLOO_TOKEN)
+                }
+                apiResponse.body<List<Event>>()
+            } catch(ex: Exception) {
+                null
             }
-            eventResponse = apiResponse.body<List<Event>>()
         }
     }
 
-    return eventResponse;
+    return eventResponse
 }
 
 fun sortDetails(events: List<Event>): List<EventsListItem> {
-    val eventsList: MutableList<EventsListItem> = mutableListOf();
+    val eventsList: MutableList<EventsListItem> = mutableListOf()
 
     for (e in events) {
-        val eventDate = LocalDate.parse(e.details[0].startDate.substring(0, 10));
-        val today: LocalDate = LocalDate.now();
+        val eventDate = LocalDate.parse(e.details[0].startDate.substring(0, 10))
+        val today: LocalDate = LocalDate.now()
 
         if (eventDate > today) {
             eventsList.add(EventsListItem(e.name, e.details[0].startDate.substring(0, 10), e.details[0].endDate?.substring(0, 10)))
         }
     }
 
-    return eventsList.sortedBy { it.startDate };
+    return eventsList.sortedBy { it.startDate }
 }
 
 @Composable
 fun linkButton () {
-    val handler = LocalUriHandler.current;
+    val handler = LocalUriHandler.current
 
     Button(
         onClick = { handler.openUri("https://uwaterloo.ca/registrar/important-dates/calendar") },
@@ -82,15 +79,15 @@ fun linkButton () {
 }
 
 class EventsPage : Page() {
-    override val pageName = "Events";
+    override val pageName = "Events"
 
-    private val eventsRaw = fetchImportantEvents();
+    private val eventsRaw = fetchImportantEvents()
 
     @Composable
     override fun display(userState: UserState) {
-        var events = listOf<EventsListItem>();
+        var events = listOf<EventsListItem>()
         if (eventsRaw != null) {
-            events = sortDetails(eventsRaw);
+            events = sortDetails(eventsRaw)
         }
 
         Row(verticalAlignment = Alignment.Top) {
@@ -98,11 +95,11 @@ class EventsPage : Page() {
                 modifier = Modifier.fillMaxHeight().weight(1f) then Modifier.verticalScroll(rememberScrollState()),
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
-                linkButton();
+                linkButton()
 
                 for (e in events) {
-                    var dateString = e.startDate;
-                    if (!e.endDate.isNullOrBlank()) dateString += " ~ ${e.endDate}";
+                    var dateString = e.startDate
+                    if (!e.endDate.isNullOrBlank()) dateString += " ~ ${e.endDate}"
 
                     Card(
                         modifier = Modifier
