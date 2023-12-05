@@ -19,7 +19,8 @@ Our application includes a client (frontend) and a server (backend). Please foll
 
 1. Ensure that Docker is running locally
 2. Run `docker run -p 8080:8080 team201/team201-server:latest` (Docker Hub)
-3. You should now see the server logs in your terminal and don't close this window
+3. You should now see the server logs in your terminal.  Keep the Docker container running.
+4. If server disconnects while using the application, user-related notes and calendar tasks will disappear.  The application will not crash and dialogs will pop up indicating that the features cannot be used.  Once the server runs again (eg, starting Docker container), wait for the logs to say "listening to port 8080" (IMPORTANT) again, and the user's notes/tasks will reappear.
 
 ### Run the client/frontend
 
