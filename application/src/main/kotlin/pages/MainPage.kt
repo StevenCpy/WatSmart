@@ -179,12 +179,16 @@ class MainPage : Page() {
     override fun display(userState: UserState) {
         runBlocking {
             launch {
-                tasksList = client.get("http://localhost:8080/tasks") {
-                    url {
-                        parameters.append("username", userState.currentUser)
-                    }
-                    contentType(ContentType.Application.Json)
-                }.body<List<Task>>().sortedBy { it.deadline }
+                tasksList = try {
+                    client.get("http://localhost:8080/tasks") {
+                        url {
+                            parameters.append("username", userState.currentUser)
+                        }
+                        contentType(ContentType.Application.Json)
+                    }.body<List<Task>>().sortedBy { it.deadline }
+                } catch(ex: Exception) {
+                    listOf()
+                }
             }
         }
 
