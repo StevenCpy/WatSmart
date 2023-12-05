@@ -154,7 +154,7 @@ fun App() {
         return
     }
 
-    userError = null;
+    userError = null
 
     AppTheme(darkMode.value) {
         Box(modifier = Modifier.fillMaxHeight().background(color = MaterialTheme.colorScheme.background)) {
