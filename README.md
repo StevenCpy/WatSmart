@@ -54,5 +54,5 @@ Our application includes a client (frontend) and a server (backend). Please foll
 ## Meeting Minutes
 [All meetings](https://git.uwaterloo.ca/y88hong/team201-project/-/tree/main/meeting-minutes?ref_type=heads)
 
-### Notes
+## Notes
 If Docker container disconnects while using the application, user-related notes and calendar tasks will disappear.  The application will not crash and dialogs will pop up indicating that the features cannot be used.  Once the server runs again (eg, starting Docker container), wait for the logs to say "listening to port 8080" (IMPORTANT) again, and the user's notes/tasks will reappear.
