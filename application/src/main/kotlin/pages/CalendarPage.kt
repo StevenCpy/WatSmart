@@ -263,9 +263,11 @@ fun CreateUpdateTaskDialog(
 
     val unixTime = selectedDate.value.atTime(23, 59).toEpochSecond(ZoneOffset.of("-05:00"))
 
-    val monthOfDates = mutableListOf(startDate.value)
+    val monthOfDates = mutableListOf(startDate.value.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))
     for (date in 1..30) {
-        monthOfDates.add(startDate.value.plusDays(date.toLong()))
+        monthOfDates.add(
+            startDate.value.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusDays(date.toLong())
+        )
     }
     AlertDialog(
         onDismissRequest = {
